@@ -1,10 +1,10 @@
 ---
 titre: Backend de bout en bout
 statut: en-cours
-branche: SCRUM-56-contrats
+branche: SCRUM-58-catalog
 jira: SCRUM-46
 pris_par: Brixxou
-resume: contrats écrits et en relecture (SCRUM-56) ; ensuite l'environnement local et les services
+resume: contrats, environnement local et catalog faits ; ensuite order (SCRUM-59) et auth (SCRUM-1)
 maj: 2026-12-24
 ---
 
@@ -23,14 +23,19 @@ Le parcours complet fonctionne en local avec Docker Compose, avant toute interfa
 ## Fait et vérifié
 
 - Contrats des 4 services et des 4 événements dans `contrats/` : `npm test` passe (4 fichiers OpenAPI valides, 5 tests).
+- `node infra/local.mjs` démarre PostgreSQL, RabbitMQ, Traefik et `catalog` sous Linux. Un rôle ne lit pas le schéma d'un autre service.
+- `catalog` : 150 restaurants et 12 plats chacun, 11 tests, réponses conformes au contrat à travers la passerelle (`npm run test:local`). Base coupée : 503, puis reprise sans redémarrage.
 
 ## Reste à faire
 
-1. Faire relire `contrats/README.md` par les deux autres membres, puis fusionner SCRUM-56.
-2. SCRUM-57 : Docker Compose avec PostgreSQL, RabbitMQ et Traefik, qui retire le préfixe `/api` et ne publie pas `/health`.
-3. SCRUM-58 (`catalog`) et SCRUM-59 (`order`). `order` appelle `catalog` pour les prix, donc `catalog` d'abord.
+1. Faire relire `contrats/README.md` par les deux autres membres, puis fusionner SCRUM-56, puis cette branche, qui part d'elle.
+2. SCRUM-59 (`order`) : lire les prix dans `http://catalog:3000/catalog/restaurants/{id}`. Son schéma et son rôle PostgreSQL s'appellent `orders`, car `order` est un mot réservé en SQL.
+3. SCRUM-1 et SCRUM-3 (`auth`).
+4. SCRUM-57 : essayer `node infra/local.mjs` sur les trois postes.
 
 ## Pièges
 
+- Non testé sous Windows ni macOS.
+- Les 150 restaurants sont fictifs : les villes sont bien placées, mais la rue ne correspond pas à la position. L'itinéraire part de la position.
 - Dans les contrats YAML, une description entre accolades qui contient une virgule doit être entre guillemets, sinon elle crée une fausse clé. Un test le détecte.
 - `catalog` est en Rust, que l'équipe n'a pas déclaré connaître : le garder petit et lisible, quelqu'un devra l'expliquer au jury.
