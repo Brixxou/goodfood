@@ -115,5 +115,8 @@ jobs:
       - run: node infra/local.mjs
       - run: npm ci && npm run test:local
         working-directory: contrats
+      # Le parcours d'un client et d'une cuisine, dans un vrai navigateur.
+      - run: npm ci && npx playwright install --with-deps chromium && npm run test:e2e
+        working-directory: apps/web
       - if: failure()
         run: docker compose logs --tail 100

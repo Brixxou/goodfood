@@ -10,9 +10,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "types": "openapi-typescript ../../contrats/catalog.yaml -o src/api/catalog.ts",
+    "types": "openapi-typescript ../../contrats/catalog.yaml -o src/api/types/catalog.ts && openapi-typescript ../../contrats/order.yaml -o src/api/types/order.ts",
     "lint": "biome ci . && tsc --noEmit",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

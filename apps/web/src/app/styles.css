@@ -328,8 +328,8 @@ h2 {
 
 .menu {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: var(--espace-7);
+  grid-template-columns: 150px minmax(0, 1fr) 320px;
+  gap: var(--espace-6);
   padding-bottom: var(--espace-8);
 }
 .categories {
@@ -349,7 +349,7 @@ h2 {
 }
 .plats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: var(--espace-6) var(--espace-5);
 }
 .plat-photo {
@@ -406,6 +406,395 @@ h2 {
   font-weight: 600;
 }
 
+.entete nav {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-5);
+}
+.lien {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.lien:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-3) var(--espace-5);
+}
+
+.formulaire {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-5);
+}
+.formulaire.etroit {
+  width: min(440px, 100% - 40px);
+  margin-inline: auto;
+  padding-block: var(--espace-7) var(--espace-8);
+}
+.formulaire h1,
+.suivi h1,
+.page h1 {
+  font-size: clamp(38px, 4.6vw, 60px);
+  color: var(--vert);
+}
+.formulaire label {
+  display: grid;
+  gap: var(--espace-2);
+  font-weight: 600;
+}
+.formulaire small {
+  color: var(--texte-doux);
+  font-size: 15px;
+  font-weight: 400;
+}
+.formulaire input:not([type="radio"]) {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--espace-4);
+  border: 1px solid var(--texte-doux);
+  border-radius: var(--arrondi-bouton);
+  background: var(--blanc);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 400;
+}
+.formulaire input::placeholder {
+  color: var(--texte-doux);
+}
+.champs {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: var(--espace-4);
+}
+fieldset {
+  display: grid;
+  gap: var(--espace-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
+  margin-bottom: var(--espace-3);
+  font-weight: 600;
+}
+.formulaire .choix {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--espace-4);
+  padding: var(--espace-4);
+  border: 1px solid var(--trait);
+  border-radius: var(--arrondi-bouton);
+  font-weight: 400;
+  cursor: pointer;
+}
+.choix:has(:checked) {
+  border-color: var(--vert);
+  background: var(--encart);
+}
+.choix input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--vert);
+}
+.choix strong {
+  display: block;
+  font-weight: 600;
+}
+.note {
+  color: var(--texte-doux);
+  font-size: 15px;
+}
+.erreur {
+  color: var(--erreur);
+  font-weight: 600;
+}
+.avertissement {
+  padding: var(--espace-3) var(--espace-4);
+  border-radius: var(--arrondi-bouton);
+  background: var(--encart);
+}
+
+.plat-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-3);
+  min-height: 44px;
+  margin-top: var(--espace-2);
+}
+.plat-bas .prix {
+  margin: 0;
+}
+.ajouter {
+  min-height: 44px;
+  padding: 0 var(--espace-4);
+  border: 0;
+  border-radius: var(--arrondi-bouton);
+  background: var(--encart);
+  color: var(--vert);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ajouter:hover {
+  background: var(--vert);
+  color: var(--blanc);
+}
+dialog {
+  width: min(480px, 100% - 40px);
+  padding: var(--espace-6);
+  border: 0;
+  border-radius: var(--arrondi-carte);
+  background: var(--fond);
+  color: var(--texte);
+}
+dialog::backdrop {
+  background: rgb(10 48 31 / 0.6);
+}
+dialog p {
+  margin-block: var(--espace-4) var(--espace-5);
+}
+
+.panier {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+  align-self: start;
+  padding: var(--espace-5);
+  border-radius: var(--arrondi-carte);
+  background: var(--encart);
+}
+.menu .panier {
+  position: sticky;
+  top: var(--espace-5);
+  max-height: calc(100vh - 2 * var(--espace-5));
+  overflow-y: auto;
+}
+.panier h2 {
+  font-size: 28px;
+}
+.panier-restaurant {
+  font-weight: 600;
+}
+.panier-vide {
+  color: var(--texte-doux);
+}
+.lignes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-4);
+  padding-block: var(--espace-3);
+  border-top: 1px solid var(--trait);
+}
+.ligne-prix,
+.total,
+.prix {
+  font-variant-numeric: tabular-nums;
+}
+.quantite {
+  display: inline-flex;
+  align-items: center;
+  grid-column: 1 / -1;
+}
+.quantite button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--arrondi-bouton);
+  background: var(--blanc);
+  color: var(--vert);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+.quantite output {
+  min-width: 44px;
+  text-align: center;
+  font-weight: 600;
+}
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--espace-4);
+  border-top: 1px solid var(--trait);
+  font-size: 20px;
+  font-weight: 600;
+}
+.livraison {
+  display: grid;
+  color: var(--texte-doux);
+}
+.livraison strong {
+  color: var(--texte);
+  font-weight: 600;
+}
+.bouton.barre-panier {
+  display: none;
+}
+
+.deux-colonnes,
+.page {
+  width: min(1280px, 100% - 2 * clamp(20px, 4vw, 48px));
+  min-height: 60vh;
+  margin-inline: auto;
+  padding-block: var(--espace-6) var(--espace-8);
+}
+.deux-colonnes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: var(--espace-6) clamp(32px, 7vw, 112px);
+}
+.suivi,
+.page {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--espace-6);
+}
+.suivi .formulaire {
+  width: min(560px, 100%);
+}
+.etapes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.etapes li {
+  position: relative;
+  min-height: 72px;
+  padding-left: 44px;
+  color: var(--texte-doux);
+}
+.etapes li:last-child {
+  min-height: 0;
+}
+.etapes li::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--texte-doux);
+  border-radius: 50%;
+  background: var(--fond);
+}
+.etapes li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 23px;
+  bottom: -3px;
+  left: 10px;
+  width: 2px;
+  background: var(--trait);
+}
+.etapes strong {
+  display: block;
+  font-weight: 500;
+}
+.etapes .faite,
+.etapes .actuelle {
+  color: var(--texte);
+}
+.etapes .faite::before,
+.etapes .faite:not(:last-child)::after {
+  border-color: var(--vert);
+  background: var(--vert);
+}
+.etapes .actuelle::before {
+  border: 6px solid var(--vert);
+}
+.etapes .actuelle strong {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.historique {
+  width: 100%;
+}
+.historique a {
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1fr auto;
+  align-items: center;
+  gap: var(--espace-4);
+  min-height: 72px;
+  border-top: 1px solid var(--trait);
+  text-decoration: none;
+}
+.historique a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.historique strong {
+  font-weight: 600;
+}
+
+.colonnes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espace-5);
+  width: 100%;
+}
+.colonnes > section {
+  display: grid;
+  align-content: start;
+  gap: var(--espace-4);
+}
+.colonnes h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 26px;
+}
+.colonnes h2 span {
+  color: var(--texte-doux);
+}
+.colonnes > section > ul {
+  display: grid;
+  gap: var(--espace-4);
+}
+.ticket {
+  display: grid;
+  gap: var(--espace-4);
+  padding: var(--espace-5);
+  border-radius: var(--arrondi-carte);
+  background: var(--encart);
+}
+.ticket > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--espace-3);
+}
+.ticket > p:first-child span {
+  color: var(--texte-doux);
+}
+.ticket ul {
+  font-size: 19px;
+}
+
 .pied {
   display: flex;
   flex-wrap: wrap;
@@ -417,7 +806,66 @@ h2 {
   font-size: 15px;
 }
 
+/* Trois colonnes ne tiennent plus : le panier devient une barre en bas de l'écran. */
+@media (max-width: 1100px) {
+  .menu {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .menu .panier {
+    display: none;
+  }
+  .bouton.barre-panier {
+    position: fixed;
+    inset: auto 16px 16px;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+  body:has(.barre-panier) .pied {
+    padding-bottom: 100px;
+  }
+}
 @media (max-width: 760px) {
+  /* Le menu passe sous le nom quand il ne tient pas à côté. */
+  .entete {
+    flex-wrap: wrap;
+    padding-top: var(--espace-3);
+  }
+  .entete nav {
+    flex-wrap: wrap;
+    gap: 0 var(--espace-4);
+    font-size: 16px;
+  }
+  .entete .secondaire {
+    display: none;
+  }
+  .entete nav a,
+  .entete nav .lien {
+    white-space: nowrap;
+  }
+  .deux-colonnes,
+  .colonnes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .colonnes {
+    gap: var(--espace-6);
+  }
+  .historique a {
+    grid-template-columns: 1fr auto;
+    gap: 0 var(--espace-4);
+    padding-block: var(--espace-3);
+  }
+  .historique a > span:nth-child(2) {
+    grid-row: 2;
+    color: var(--texte-doux);
+  }
+  .historique a > span:nth-child(n + 3) {
+    justify-self: end;
+  }
+  .actions .bouton {
+    width: 100%;
+  }
   .accroche::before {
     background: rgb(10 48 31 / 0.72);
   }

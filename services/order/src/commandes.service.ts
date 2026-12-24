@@ -153,7 +153,7 @@ export class Commandes {
     });
     // Après la transaction : une erreur levée dedans annulerait l'enregistrement du refus.
     if (!commande) {
-      throw new Erreur(402, 'PAIEMENT_REFUSE', "Le paiement a été refusé. Tu n'as pas été débité.");
+      throw new Erreur(402, 'PAIEMENT_REFUSE', "Le paiement a été refusé. Vous n'avez pas été débité.");
     }
     return commande;
   }

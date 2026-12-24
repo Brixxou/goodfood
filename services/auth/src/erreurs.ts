@@ -13,9 +13,9 @@ export class Erreur extends HttpException {
 
   static invalide = (message = "La requête n'est pas valide.") =>
     new Erreur(400, 'REQUETE_INVALIDE', message);
-  static nonConnecte = () => new Erreur(401, 'NON_CONNECTE', 'Connecte-toi pour continuer.');
+  static nonConnecte = () => new Erreur(401, 'NON_CONNECTE', 'Connectez-vous pour continuer.');
   static introuvable = () => new Erreur(404, 'INTROUVABLE', "Cette page n'existe pas.");
-  static tropDEssais = () => new Erreur(429, 'TROP_D_ESSAIS', 'Trop d’essais. Réessaie dans une minute.');
+  static tropDEssais = () => new Erreur(429, 'TROP_D_ESSAIS', 'Trop d’essais. Réessayez dans une minute.');
   static indisponible = () => new Erreur(503, 'INDISPONIBLE', 'Le service est momentanément indisponible.');
 }
 

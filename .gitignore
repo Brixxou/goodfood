@@ -25,3 +25,7 @@ __pycache__/
 .venv/
 coverage/
 .DS_Store
+
+# Tests à l'écran
+test-results/
+playwright-report/

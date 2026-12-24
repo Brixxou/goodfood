@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { lireRestaurant } from '../../../api/client';
 import { CartePlat } from '../../../composants/carte-plat';
+import { PanierLateral } from '../../../composants/panier';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -47,12 +48,13 @@ export default async function PageRestaurant({ params }: Props) {
               <h2>{categorie}</h2>
               <ul className="plats">
                 {plats.map((plat) => (
-                  <CartePlat key={plat.id} plat={plat} />
+                  <CartePlat key={plat.id} plat={plat} restaurant={restaurant} />
                 ))}
               </ul>
             </section>
           ))}
         </div>
+        <PanierLateral />
       </div>
     </>
   );
