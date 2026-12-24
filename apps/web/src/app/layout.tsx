@@ -5,6 +5,9 @@ import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import theme from '../../../theme/theme.json';
+import { fermerSession } from '../actions';
+import { LienPanier } from '../composants/panier';
+import { lireSession } from '../session';
 
 export const metadata: Metadata = {
   title: { default: 'GoodFood', template: '%s - GoodFood' },
@@ -20,7 +23,8 @@ const variables = Object.fromEntries([
   ...Object.entries(theme.espaces).map(([nom, valeur]) => [`--espace-${nom}`, `${valeur}px`]),
 ]) as CSSProperties;
 
-export default function Page({ children }: { children: ReactNode }) {
+export default async function Page({ children }: { children: ReactNode }) {
+  const session = await lireSession();
   return (
     <html lang="fr" style={variables}>
       <body>
@@ -31,7 +35,28 @@ export default function Page({ children }: { children: ReactNode }) {
           <Link className="marque" href="/">
             GoodFood
           </Link>
-          <Link href="/#restaurants">Nos restaurants</Link>
+          <nav aria-label="Principal">
+            {session?.role === 'restaurant' ? (
+              <Link href="/cuisine">Cuisine</Link>
+            ) : (
+              <>
+                <Link href="/#restaurants" className="secondaire">
+                  Nos restaurants
+                </Link>
+                {session && <Link href="/commandes">Vos commandes</Link>}
+                <LienPanier />
+              </>
+            )}
+            {session ? (
+              <form action={fermerSession}>
+                <button type="submit" className="lien">
+                  Se déconnecter
+                </button>
+              </form>
+            ) : (
+              <Link href="/connexion">Se connecter</Link>
+            )}
+          </nav>
         </header>
         <main id="contenu">{children}</main>
         <footer className="pied">

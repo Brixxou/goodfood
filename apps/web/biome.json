@@ -1,6 +1,14 @@
 {
   "files": {
-    "includes": ["src/**", "*.json", "*.ts", "!package-lock.json", "!src/api/catalog.ts", "!next-env.d.ts"]
+    "includes": [
+      "src/**",
+      "e2e/**",
+      "*.json",
+      "*.ts",
+      "!package-lock.json",
+      "!src/api/types",
+      "!next-env.d.ts"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

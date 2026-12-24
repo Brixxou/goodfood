@@ -28,7 +28,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 - `services/catalog` : `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` avec `DATABASE_URL` (rôle `catalog`, mot de passe dans `.env`)
 - `services/auth` : `npm ci`, `npm run lint`, `npm test` avec `DATABASE_URL` (rôle `auth`)
 - `services/order` : `npm ci`, `npm run lint`, puis `node infra/tests.mjs order` à la racine, qui teste dans une base et un espace RabbitMQ à part
-- `apps/web` : `npm ci`, `npm run types` si un contrat a changé, `npm run lint`, `npm run build`. `npm run dev` ouvre le site sur http://localhost:3000, backend lancé
+- `apps/web` : `npm ci`, `npm run types` si un contrat a changé, `npm run lint`, `npm run build`, et `npm run test:e2e` sur l'environnement local démarré (`npx playwright install chromium` la première fois). `npm run dev` ouvre le site sur http://localhost:3000, backend lancé
 - Services et applications : ajoute ici la commande de test et de lint de chacun quand il est créé.
 
 Annonce comme fait ce que tu as exécuté, avec la commande et son résultat. Ce qui n'a pas pu être testé se dit aussi.

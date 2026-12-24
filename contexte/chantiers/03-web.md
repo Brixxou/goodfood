@@ -1,10 +1,10 @@
 ---
 titre: Application web client
 statut: en-cours
-branche: SCRUM-7-restaurants
+branche: SCRUM-13-parcours
 jira: SCRUM-48
 pris_par: Brixxou
-resume: choisir un restaurant, composer un panier, commander, payer, suivre le statut
+resume: parcours complet du restaurant au suivi, et écran cuisine ; reste le statut livrée, avec delivery
 maj: 2026-12-24
 ---
 
@@ -24,12 +24,14 @@ Un client passe une commande depuis le navigateur.
 - Base visuelle (SCRUM-85) : thème dans `apps/theme/theme.json`, mise en page, typographies et photos dans `apps/web`.
 - Accueil avec recherche par ville et pages, menu d'un restaurant (SCRUM-7), rendus par le serveur avec les données de `catalog`.
 - Regardé dans Chromium en 1440 et 390 px : restaurant fermé, plat épuisé, ville et restaurant inconnus, `catalog` arrêté puis relancé.
+- Connexion et inscription, panier d'un seul restaurant gardé au rechargement, adresse, paiement simulé avec refus et réessai, suivi en direct, historique, écran cuisine.
+- 4 tests dans un vrai navigateur (`npm run test:e2e`), lancés par la CI : parcours complet avec la cuisine, coupure réseau pendant le suivi, mélange de restaurants, débordement à 360 px, accès par rôle.
+- `order` arrêté pendant un suivi : la page l'annonce et reprend seule à son retour.
 
 ## Reste à faire
 
-- Connexion, panier, commande et suivi, avec un test de bout en bout du parcours. Aucun test automatique des écrans pour l'instant.
-- Écran cuisine.
+- Voir une vraie commande aller jusqu'à « livrée », quand `delivery` et l'application mobile existeront.
 
 ## Pièges
 
-Aucun pour l'instant.
+- Avec Playwright, `isMobile` élargit la page si le contenu déborde : `innerWidth` ne révèle pas le débordement. Comparer à la largeur demandée.

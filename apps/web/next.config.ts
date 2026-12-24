@@ -9,6 +9,11 @@ const configuration: NextConfig = {
   outputFileTracingRoot: racine,
   turbopack: { root: racine },
   poweredByHeader: false,
+  // Avec npm run dev, le site n'est pas derrière la passerelle : il lui transmet lui-même /api.
+  rewrites: async () =>
+    process.env.NODE_ENV === 'development'
+      ? [{ source: '/api/:chemin*', destination: 'http://localhost:8080/api/:chemin*' }]
+      : [],
 };
 
 export default configuration;
