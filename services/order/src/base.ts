@@ -29,6 +29,8 @@ export class Base implements OnModuleInit, OnApplicationShutdown {
       direction: 'up',
       schema: 'orders',
       migrationsTable: 'migrations',
+      // Le verrou vaut pour toute la base : un autre pod ou un autre service migre peut-être déjà.
+      advisoryLockMode: 'wait',
       log: () => {},
     });
   }
