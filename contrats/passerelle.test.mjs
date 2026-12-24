@@ -11,7 +11,7 @@ const PASSERELLE = process.env.PASSERELLE ?? 'http://localhost:8080';
 const ajv = new Ajv({ strict: false });
 addFormats(ajv);
 const contrats = {};
-for (const f of ['commun', 'auth', 'catalog', 'order']) {
+for (const f of ['commun', 'auth', 'catalog', 'order', 'delivery']) {
   contrats[f] = parse(readFileSync(new URL(`${f}.yaml`, import.meta.url), 'utf8'));
   ajv.addSchema({ $id: `https://goodfood.local/${f}.yaml`, ...contrats[f] });
 }
@@ -66,7 +66,7 @@ test('le compte de cuisine est rattaché à un vrai restaurant de catalog', asyn
   assert.equal(restaurant.name, 'GoodFood Paris Centre');
 });
 
-test('order respecte son contrat, du panier à la commande prête', async () => {
+test('order et delivery respectent leur contrat, du panier à la livraison', async () => {
   const connecter = async (nom) =>
     (await conforme('auth', '/auth/login', '/auth/login', 200, { corps: { email: `${nom}@goodfood.demo`, password } }));
   const { accessToken: client } = await connecter('client');
@@ -93,6 +93,33 @@ test('order respecte son contrat, du panier à la commande prête', async () => 
   await conforme('order', '/orders', '/orders', 200, { jeton: cuisine });
   const lue = await conforme('order', '/orders/{id}', `/orders/${commande.id}`, 200, { jeton: client });
   assert.equal(lue.status, 'READY');
+
+  const { accessToken: livreur } = await connecter('livreur');
+  await conforme('delivery', '/deliveries/available', '/deliveries/available', 401);
+  await conforme('delivery', '/deliveries/available', '/deliveries/available', 403, { jeton: client });
+  // La course et les statuts passent par RabbitMQ : ils arrivent un peu après.
+  const attendre = async (quoi, lire) => {
+    for (let i = 0; i < 50; i++) {
+      const trouve = await lire();
+      if (trouve) return trouve;
+      await new Promise((suite) => setTimeout(suite, 200));
+    }
+    assert.fail(`pas arrivé en 10 secondes : ${quoi}`);
+  };
+  const course = await attendre('la course', async () =>
+    (await conforme('delivery', '/deliveries/available', '/deliveries/available', 200, { jeton: livreur }))
+      .find((c) => c.orderId === commande.id));
+  const agir = (action, statut) => conforme('delivery', `/deliveries/{id}/${action}`, `/deliveries/${course.id}/${action}`, statut, {
+    corps: {}, jeton: livreur,
+  });
+  await agir('accept', 200);
+  await agir('complete', 409);
+  for (const [action, statut] of [['pickup', 'DELIVERING'], ['complete', 'DELIVERED']]) {
+    await agir(action, 200);
+    await conforme('delivery', '/deliveries/mine', '/deliveries/mine', 200, { jeton: livreur });
+    await attendre(statut, async () =>
+      (await conforme('order', '/orders/{id}', `/orders/${commande.id}`, 200, { jeton: client })).status === statut);
+  }
 });
 
 test("les routes de santé ne sont pas publiées", async () => {
