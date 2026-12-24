@@ -1,0 +1,9 @@
+# Lancé par : node infra/charge.mjs
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: goodfood
+resources: [job.yaml]
+configMapGenerator:
+  - name: charge
+    files: [scenario.js]
+generatorOptions: { disableNameSuffixHash: true }
