@@ -60,7 +60,7 @@ components:
         address: { $ref: 'commun.yaml#/components/schemas/Adresse' }
         position: { $ref: 'commun.yaml#/components/schemas/Position' }
         open: { type: boolean }
-        imageUrl: { type: string, format: uri }
+        imageUrl: { type: string, format: uri-reference, example: /plats/burger.webp, description: "Adresse relative au site web, ou complète." }
     Plat:
       type: object
       required: [id, name, category, priceCents, available]
@@ -72,4 +72,4 @@ components:
         category: { type: string, example: Plats }
         priceCents: { $ref: 'commun.yaml#/components/schemas/Centimes' }
         available: { type: boolean }
-        imageUrl: { type: string, format: uri }
+        imageUrl: { type: string, format: uri-reference, example: /plats/burger.webp, description: "Adresse relative au site web, ou complète." }
