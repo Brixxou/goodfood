@@ -1,0 +1,48 @@
+# Format des événements RabbitMQ (JSON Schema). Règles d'échange : README.md.
+$id: https://goodfood.local/evenements.yaml
+type: object
+required: [id, type, occurredAt, data]
+additionalProperties: false
+properties:
+  id: { $ref: 'commun.yaml#/components/schemas/Id', description: 'Unique, sert à ignorer un message déjà traité' }
+  type: { enum: [payment.succeeded, order.ready, delivery.picked_up, delivery.completed] }
+  occurredAt: { type: string, format: date-time }
+  data: { type: object }
+allOf:
+  - if: { properties: { type: { const: payment.succeeded } } }
+    then: { properties: { data: { $ref: '#/$defs/PaiementReussi' } } }
+  - if: { properties: { type: { const: order.ready } } }
+    then: { properties: { data: { $ref: '#/$defs/CommandePrete' } } }
+  - if: { properties: { type: { enum: [delivery.picked_up, delivery.completed] } } }
+    then: { properties: { data: { $ref: '#/$defs/CourseAvancee' } } }
+$defs:
+  PaiementReussi:
+    type: object
+    required: [orderId, customerName, restaurant, deliveryAddress]
+    additionalProperties: false
+    properties:
+      orderId: { $ref: 'commun.yaml#/components/schemas/Id' }
+      customerName: { type: string, minLength: 1 }
+      restaurant:
+        type: object
+        required: [id, name, address, position]
+        additionalProperties: false
+        properties:
+          id: { $ref: 'commun.yaml#/components/schemas/Id' }
+          name: { type: string }
+          address: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+          position: { $ref: 'commun.yaml#/components/schemas/Position' }
+      deliveryAddress: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+  CommandePrete:
+    type: object
+    required: [orderId]
+    additionalProperties: false
+    properties:
+      orderId: { $ref: 'commun.yaml#/components/schemas/Id' }
+  CourseAvancee:
+    type: object
+    required: [orderId, deliveryId]
+    additionalProperties: false
+    properties:
+      orderId: { $ref: 'commun.yaml#/components/schemas/Id' }
+      deliveryId: { $ref: 'commun.yaml#/components/schemas/Id' }

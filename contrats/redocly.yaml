@@ -1,0 +1,11 @@
+apis:
+  auth: { root: auth.yaml }
+  catalog: { root: catalog.yaml }
+  order: { root: order.yaml }
+  delivery: { root: delivery.yaml }
+extends: [recommended]
+rules:
+  info-license: off
+  no-server-example.com: off
+  operation-operationId: error
+  no-unused-components: error

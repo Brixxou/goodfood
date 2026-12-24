@@ -1,0 +1,185 @@
+openapi: 3.1.0
+info:
+  title: order
+  version: 1.0.0
+  description: Commandes et paiement simulé. NestJS.
+servers: [{ url: /api }]
+security: [{ jeton: [] }]
+paths:
+  /orders:
+    post:
+      operationId: passerCommande
+      summary: Passer une commande (client)
+      description: |
+        Le serveur relit le restaurant et les prix dans `catalog`, puis calcule le total.
+        Un total envoyé par l'application est refusé.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [restaurantId, items, deliveryAddress]
+              additionalProperties: false
+              properties:
+                restaurantId: { $ref: 'commun.yaml#/components/schemas/Id' }
+                items:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [dishId, quantity]
+                    additionalProperties: false
+                    properties:
+                      dishId: { $ref: 'commun.yaml#/components/schemas/Id' }
+                      quantity: { type: integer, minimum: 1, maximum: 20 }
+                deliveryAddress: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+      responses:
+        '201':
+          description: Commande en attente de paiement
+          content: { application/json: { schema: { $ref: '#/components/schemas/Commande' } } }
+        '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '409':
+          description: Restaurant fermé, plat indisponible ou plat d'un autre restaurant
+          content: { application/json: { schema: { $ref: 'commun.yaml#/components/schemas/Erreur' } } }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
+    get:
+      operationId: listerCommandes
+      summary: Lister ses commandes (client) ou celles de son restaurant (restaurant)
+      description: Un restaurant ne voit que les commandes payées. De la plus récente à la plus ancienne, 50 au maximum.
+      parameters:
+        - { name: status, in: query, schema: { $ref: 'commun.yaml#/components/schemas/StatutCommande' } }
+      responses:
+        '200':
+          description: Commandes
+          content: { application/json: { schema: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Commande' } } } }
+        '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+  /orders/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: lireCommande
+      summary: Lire une commande
+      responses:
+        '200': { $ref: '#/components/responses/Commande' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+  /orders/{id}/events:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: suivreCommande
+      summary: Suivre le statut en direct
+      description: |
+        Flux Server-Sent Events. L'état actuel est envoyé dès la connexion, puis à chaque changement :
+        après une coupure, se reconnecter suffit. Lire le flux avec `fetch`, car `EventSource` n'envoie pas le jeton.
+      responses:
+        '200':
+          description: 'Lignes `data:` contenant une Commande en JSON'
+          content: { text/event-stream: { schema: { type: string } } }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+  /orders/{id}/payment:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: payerCommande
+      summary: Payer sa commande (client, paiement simulé)
+      description: |
+        Rejouer la même clé rend la première réponse sans débiter à nouveau.
+        Après un refus, un nouvel essai prend une nouvelle clé.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [card]
+              additionalProperties: false
+              properties:
+                card:
+                  type: string
+                  enum: [test-ok, test-refusee]
+                  description: Carte de test. Aucun vrai numéro de carte n'est accepté.
+      responses:
+        '200': { $ref: '#/components/responses/Commande' }
+        '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '402':
+          description: Paiement refusé, la commande passe à PAYMENT_FAILED
+          content: { application/json: { schema: { $ref: 'commun.yaml#/components/schemas/Erreur' } } }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+  /orders/{id}/cancel:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: annulerCommande
+      summary: Annuler une commande non payée (client)
+      responses:
+        '200': { $ref: '#/components/responses/Commande' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+  /orders/{id}/preparation:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: avancerPreparation
+      summary: Faire avancer la préparation (restaurant)
+      description: '`PAID` vers `PREPARING`, puis `PREPARING` vers `READY`. Les statuts de livraison viennent des événements de `delivery`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              additionalProperties: false
+              properties:
+                status: { type: string, enum: [PREPARING, READY] }
+      responses:
+        '200': { $ref: '#/components/responses/Commande' }
+        '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+components:
+  securitySchemes:
+    jeton: { $ref: 'commun.yaml#/components/securitySchemes/jeton' }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { $ref: 'commun.yaml#/components/schemas/Id' } }
+  responses:
+    Commande:
+      description: Commande à jour
+      content: { application/json: { schema: { $ref: '#/components/schemas/Commande' } } }
+  schemas:
+    Commande:
+      type: object
+      required: [id, restaurantId, restaurantName, status, items, totalCents, deliveryAddress, createdAt]
+      additionalProperties: false
+      properties:
+        id: { $ref: 'commun.yaml#/components/schemas/Id' }
+        restaurantId: { $ref: 'commun.yaml#/components/schemas/Id' }
+        restaurantName: { type: string }
+        status: { $ref: 'commun.yaml#/components/schemas/StatutCommande' }
+        items:
+          type: array
+          items:
+            type: object
+            required: [dishId, name, unitPriceCents, quantity]
+            additionalProperties: false
+            properties:
+              dishId: { $ref: 'commun.yaml#/components/schemas/Id' }
+              name: { type: string, description: Copié au moment de la commande }
+              unitPriceCents: { $ref: 'commun.yaml#/components/schemas/Centimes' }
+              quantity: { type: integer, minimum: 1 }
+        totalCents: { $ref: 'commun.yaml#/components/schemas/Centimes' }
+        deliveryAddress: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+        createdAt: { type: string, format: date-time }
