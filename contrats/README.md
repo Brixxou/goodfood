@@ -45,7 +45,7 @@ sequenceDiagram
 | `PAID` | `PREPARING` | le restaurant |
 | `PREPARING` | `READY` | le restaurant |
 | `READY` | `DELIVERING` | `delivery.picked_up` |
-| `DELIVERING` | `DELIVERED` | `delivery.completed` |
+| `DELIVERING` | `DELIVERED` | `delivery.completed`, accepté aussi depuis `READY` s'il arrive avant `delivery.picked_up` |
 
 Tout autre passage est refusé avec 409.
 
@@ -53,5 +53,6 @@ Tout autre passage est refusé avec 409.
 
 - Échange RabbitMQ `goodfood` de type topic, clé de routage égale au `type`. Files durables `delivery.commandes` (`payment.succeeded`, `order.ready`) et `order.livraisons` (`delivery.*`).
 - L'émetteur écrit l'événement dans sa table outbox avec la donnée, puis l'envoie. Il peut donc partir deux fois : le consommateur ignore un `id` déjà traité.
+- `order` crée aussi la file de `delivery` : une commande payée avant le tout premier démarrage de `delivery` n'est pas perdue. Les deux services déclarent donc les files avec les mêmes options (`durable`, rien d'autre).
 - Un message n'est acquitté qu'après l'enregistrement. Si `order.ready` arrive avant `payment.succeeded`, `delivery` crée la course quand le second arrive et la rend disponible tout de suite.
 - L'ajout d'un champ facultatif dans un événement demande d'abord la mise à jour des consommateurs, car les champs inconnus sont refusés.

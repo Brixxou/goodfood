@@ -56,6 +56,37 @@ jobs:
       - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA auth'
       - run: npm test
 
+  order:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/order
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 3s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4.4.2-alpine
+        ports: ['5672:5672']
+        options: --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 10s --health-timeout 10s --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres?options=-csearch_path%3Dorders
+      RABBITMQ_URL: amqp://guest:guest@127.0.0.1:5672
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/order/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA orders'
+      - run: npm test
+
   web:
     runs-on: ubuntu-latest
     defaults:

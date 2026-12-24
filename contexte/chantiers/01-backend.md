@@ -1,10 +1,10 @@
 ---
 titre: Backend de bout en bout
 statut: en-cours
-branche: SCRUM-1-comptes
+branche: SCRUM-59-commandes
 jira: SCRUM-46
 pris_par: Brixxou
-resume: contrats, environnement local, catalog et auth faits ; ensuite order (SCRUM-59)
+resume: contrats, environnement local, catalog, auth et order faits ; ensuite delivery (SCRUM-63)
 maj: 2026-12-24
 ---
 
@@ -26,15 +26,18 @@ Le parcours complet fonctionne en local avec Docker Compose, avant toute interfa
 - `node infra/local.mjs` démarre PostgreSQL, RabbitMQ, Traefik, `auth` et `catalog` sous Linux. Un rôle ne lit pas le schéma d'un autre service.
 - `catalog` : 150 restaurants et 12 plats chacun, 11 tests, réponses conformes au contrat à travers la passerelle (`npm run test:local`). Base coupée : 503, puis reprise sans redémarrage.
 - `auth` : inscription, connexion, jeton ES256, 4 comptes de démo, 20 essais par minute et par adresse IP. 9 tests, réponses conformes au contrat.
+- `order` : commande au prix de `catalog`, paiement simulé avec clé d'idempotence, annulation, préparation, suivi en direct. 10 tests (`node infra/tests.mjs order`), dont le contrôle des rôles et les événements comparés au contrat.
+- RabbitMQ et `auth` arrêtés : la commande est prise et payée, l'événement part 4 secondes après leur retour.
 
 ## Reste à faire
 
-1. SCRUM-59 (`order`) : partir de la structure de `services/auth`, et lire les prix dans `http://catalog:3000/catalog/restaurants/{id}`. Son schéma et son rôle PostgreSQL s'appellent `orders`, car `order` est un mot réservé en SQL.
-2. SCRUM-3 : le rôle est dans le jeton. Il reste à le contrôler dans `order` et `delivery`, avec un test de refus.
-3. SCRUM-57 : essayer `node infra/local.mjs` sur les trois postes.
+1. SCRUM-63 (`delivery`, FastAPI) : lire la file `delivery.commandes`, que `order` remplit déjà. Règles des événements dans `contrats/README.md`.
+2. SCRUM-3 : rôles contrôlés dans `order`. Il reste `delivery`.
 
 ## Pièges
 
+- Un paiement refusé doit être enregistré avant de répondre 402 : lever l'erreur dans la transaction annulerait la trace du refus.
+- Les événements de test vont dans l'espace RabbitMQ `tests_order`. Un message envoyé à la main dans l'espace principal deviendrait une vraie course.
 - La limite d'essais de `auth` est gardée en mémoire, donc par pod. Avec Docker Desktop, tous les clients peuvent avoir la même adresse IP.
 - Les comptes de démo gardent le mot de passe de leur création : si `DEMO_PASSWORD` change, relancer avec `--vider`.
 - Non testé sous Windows ni macOS.
