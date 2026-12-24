@@ -1,0 +1,50 @@
+{
+  "name": "goodfood-livreur",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "expo start",
+    "types": "openapi-typescript ../../contrats/auth.yaml -o src/api/types/auth.ts && openapi-typescript ../../contrats/delivery.yaml -o src/api/types/delivery.ts",
+    "leaflet": "node outils/leaflet.mjs",
+    "lint": "biome ci . && tsc --noEmit",
+    "format": "biome check --write .",
+    "build": "expo export --platform all",
+    "build:web": "expo export --platform web --output-dir dist-web",
+    "test:e2e": "npm run build:web && playwright test"
+  },
+  "dependencies": {
+    "@expo-google-fonts/figtree": "^0.4.1",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-secure-store": "~58.0.4",
+    "expo-status-bar": "~58.0.6",
+    "leaflet": "^1.9.4",
+    "openapi-fetch": "^0.17.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-web": "~0.21.4",
+    "react-native-webview": "14.0.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "~19.3.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
+}

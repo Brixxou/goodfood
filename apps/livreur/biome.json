@@ -1,0 +1,17 @@
+{
+  "files": {
+    "includes": [
+      "src/**",
+      "e2e/**",
+      "outils/**",
+      "*.json",
+      "*.ts",
+      "*.tsx",
+      "!package-lock.json",
+      "!src/api/types",
+      "!src/carte/leaflet.genere.ts"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "javascript": { "formatter": { "quoteStyle": "single" } }
+}

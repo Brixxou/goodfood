@@ -24,6 +24,18 @@ node infra/local.mjs
 
 La commande crée les mots de passe dans `.env`, construit le site et les services, puis attend qu'ils soient prêts. Le site est ensuite sur http://localhost:8080 et l'API sur http://localhost:8080/api. Les comptes `client@`, `cuisine@`, `livreur@` et `admin@goodfood.demo` partagent le mot de passe `DEMO_PASSWORD` de `.env`. Pour repartir de données neuves, ajoute `--vider`.
 
+## Lancer l'application du livreur
+
+Le backend doit tourner. Installe Expo Go sur ton téléphone, mets-le sur le même Wi-Fi que l'ordinateur, puis :
+
+```bash
+cd apps/livreur
+npm ci
+npm start
+```
+
+Scanne le QR code (appareil photo sur iPhone, Expo Go sur Android) et connecte-toi avec `livreur@goodfood.demo`. L'application trouve seule l'adresse de l'ordinateur. Si elle ne répond pas, le pare-feu bloque sans doute les ports 8080 et 8081, ou le Wi-Fi isole les appareils : un partage de connexion règle ce second cas.
+
 ## Travailler à plusieurs comptes
 
 Un compte Claude ne voit rien des autres : ni les conversations, ni la mémoire, ni le raisonnement. Le relais passe donc uniquement par ce dépôt.

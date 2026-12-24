@@ -30,6 +30,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 - `services/order` : `npm ci`, `npm run lint`, puis `node infra/tests.mjs order` à la racine, qui teste dans une base et un espace RabbitMQ à part
 - `services/delivery` : `uv sync`, `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy .`, puis `node infra/tests.mjs delivery` à la racine
 - `apps/web` : `npm ci`, `npm run types` si un contrat a changé, `npm run lint`, `npm run build`, et `npm run test:e2e` sur l'environnement local démarré (`npx playwright install chromium` la première fois). `npm run dev` ouvre le site sur http://localhost:3000, backend lancé
+- `apps/livreur` : `npm ci`, `npm run types` si un contrat a changé, `npm run lint`, `npm run build` (iOS, Android et navigateur), et `npm run test:e2e` sur l'environnement local démarré. Installer un paquet avec `npx expo install`, qui choisit la version du SDK
 - Services et applications : ajoute ici la commande de test et de lint de chacun quand il est créé.
 
 Annonce comme fait ce que tu as exécuté, avec la commande et son résultat. Ce qui n'a pas pu être testé se dit aussi.

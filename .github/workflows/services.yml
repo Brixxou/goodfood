@@ -131,6 +131,26 @@ jobs:
       - run: npx next typegen && npm run lint
       - run: npm run build
 
+  livreur:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/livreur
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/livreur/package-lock.json
+      - run: npm ci
+      # Les types et la copie de Leaflet doivent correspondre à leur source.
+      - run: npm run types && npm run leaflet && git diff --exit-code src
+      - run: npm run lint
+      - run: npm run build
+
   environnement-local:
     runs-on: ubuntu-latest
     steps:
@@ -144,5 +164,8 @@ jobs:
       # Le parcours d'un client et d'une cuisine, dans un vrai navigateur.
       - run: npm ci && npx playwright install --with-deps chromium && npm run test:e2e
         working-directory: apps/web
+      # Le parcours du livreur, dans la version navigateur de l'application mobile.
+      - run: npm ci && npx playwright install chromium && npm run test:e2e
+        working-directory: apps/livreur
       - if: failure()
         run: docker compose logs --tail 100
