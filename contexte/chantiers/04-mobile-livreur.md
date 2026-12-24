@@ -2,6 +2,7 @@
 titre: Application mobile livreur
 statut: a-faire
 branche: 
+jira: SCRUM-49
 pris_par: 
 resume: prendre une course, suivre un itinéraire, déposer la commande
 maj: 2026-12-24

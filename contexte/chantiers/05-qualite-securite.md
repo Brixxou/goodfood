@@ -2,6 +2,7 @@
 titre: Qualité, sécurité et tests
 statut: a-faire
 branche: 
+jira: SCRUM-50
 pris_par: 
 resume: SonarQube, scans de sécurité, et les trois politiques écrites
 maj: 2026-12-24

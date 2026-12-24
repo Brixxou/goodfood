@@ -2,6 +2,7 @@
 titre: Application web client
 statut: a-faire
 branche: 
+jira: SCRUM-48
 pris_par: 
 resume: choisir un restaurant, composer un panier, commander, payer, suivre le statut
 maj: 2026-12-24

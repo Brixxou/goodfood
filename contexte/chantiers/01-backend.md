@@ -2,6 +2,7 @@
 titre: Backend de bout en bout
 statut: a-faire
 branche: 
+jira: SCRUM-46
 pris_par: 
 resume: commande, paiement simulé puis livraison à travers les 4 services, avec les tests
 maj: 2026-12-24

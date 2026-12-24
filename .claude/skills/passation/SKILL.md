@@ -18,6 +18,6 @@ Si le chantier remplit tous ses critères « Fini quand », passe-le à `statut:
 
 Supprime la note de `contexte/interruptions/` de cette branche si elle existe. Lance `node .claude/outils/verifier.mjs`, commite et pousse. Du travail inachevé se pousse aussi, avec un message qui le dit : non poussé, il est invisible.
 
-Dis quels tickets Jira changer de colonne, et lesquels créer pour le travail découvert en route, à la date où il a lieu. Si un outil Jira est connecté, propose de le faire.
+Mets Jira à jour avec le connecteur Atlassian (projet `SCRUM`), sans demander : ticket « En cours » quand le travail commence, « Revue en cours » à la pull request, « Terminé(e) » une fois ses critères vérifiés et la branche fusionnée. Le travail découvert en route devient un ticket. Sans connecteur, donne la liste des changements à faire.
 
 Termine en donnant la branche et la phrase à taper dans l'autre compte, par exemple « reprends le chantier 01 ».

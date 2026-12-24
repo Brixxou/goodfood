@@ -2,6 +2,7 @@
 titre: Soutenance et démo
 statut: a-faire
 branche: 
+jira: SCRUM-51
 pris_par: 
 resume: slides, script de démo chronométré, axes d'amélioration
 maj: 2026-12-24

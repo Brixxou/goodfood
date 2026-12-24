@@ -48,14 +48,16 @@ Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js
 
 ## Suivi agile
 
-Le projet est suivi dans Jira, que le jury regardera. Backlog de départ : `contexte/jira/backlog.csv`.
+Le projet est suivi dans Jira, que le jury regardera : https://goodfoodgroupe3.atlassian.net, projet `SCRUM`. Les besoins hors première version sont dans l'epic SCRUM-52, sans sprint : ils servent d'axes d'amélioration.
 
 | Sprint | Dates | But |
 |---|---|---|
-| 1 | 04/01 au 15/01/2027 | contrats, socle, catalogue, comptes, commande |
+| 0 | 24/12/2026 au 03/01/2027 | architecture, dépôt, backlog, contrats entre services |
+| 1 | 04/01 au 15/01/2027 | socle, catalogue, comptes, commande, CI et SonarQube |
 | 2 | 18/01 au 29/01/2027 | paiement, livraison, Kubernetes, commande sur le web |
 | 3 | 01/02 au 12/02/2027 | mobile livreur, suivi en direct, montée en charge |
-| 4 | 15/02 au 19/02/2027 | politiques, corrections, répétitions |
+| 4 | 15/02 au 19/02/2027 | politiques, corrections, première répétition |
+| 5 | 22/02 au 26/02/2027 | soutenance |
 
 ## Démo
 
