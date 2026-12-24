@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+spec:
+  serviceName: postgres
+  selector: { matchLabels: { app: postgres } }
+  template:
+    metadata: { labels: { app: postgres } }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: postgres
+          image: postgres:17.12-alpine
+          ports: [{ name: sql, containerPort: 5432 }]
+          env:
+            - { name: POSTGRES_USER, value: goodfood }
+            - { name: POSTGRES_DB, value: goodfood }
+            - { name: PGDATA, value: /var/lib/postgresql/data/base }
+          # Les mots de passe des services servent à créer leurs rôles, au premier démarrage.
+          envFrom: [{ secretRef: { name: secrets-postgres } }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            exec: { command: [pg_isready, -q, -h, 127.0.0.1, -U, goodfood] }
+            periodSeconds: 3
+            timeoutSeconds: 3
+          resources:
+            requests: { cpu: 200m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: donnees, mountPath: /var/lib/postgresql/data }
+            - { name: schemas, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: schemas
+          configMap: { name: postgres-schemas }
+  volumeClaimTemplates:
+    - metadata: { name: donnees }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+spec:
+  clusterIP: None
+  selector: { app: postgres }
+  ports: [{ port: 5432 }]

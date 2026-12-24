@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog
+  labels: { type: application, base: postgres }
+spec:
+  selector: { matchLabels: { app: catalog } }
+  template:
+    metadata: { labels: { app: catalog } }
+    spec:
+      containers:
+        - name: app
+          image: goodfood-catalog
+          securityContext: { runAsUser: 10001 }
+          env:
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: secrets, key: CATALOG_DB_PASSWORD } } }
+            - { name: DATABASE_URL, value: 'postgres://catalog:$(DB_PASSWORD)@postgres:5432/goodfood' }
+          resources:
+            requests: { cpu: 50m, memory: 16Mi }
+            limits: { memory: 128Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog
+spec:
+  selector: { app: catalog }
+  ports: [{ port: 3000, targetPort: http }]
+---
+# Ajoute des pods quand les pods en place dépassent 60 % du processeur demandé plus haut (50m), puis les retire.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: catalog }
+  minReplicas: 2
+  # Chaque pod ouvre 5 connexions à PostgreSQL, qui en accepte 100.
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }
+  behavior:
+    # 2 minutes au lieu de 5 : la redescente se voit pendant la démo.
+    scaleDown: { stabilizationWindowSeconds: 120 }

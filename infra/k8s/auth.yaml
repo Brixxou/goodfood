@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  labels: { type: application, base: postgres }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: auth } }
+  template:
+    metadata: { labels: { app: auth } }
+    spec:
+      containers:
+        - name: app
+          image: goodfood-auth
+          securityContext: { runAsUser: 1000 }
+          env:
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: secrets, key: AUTH_DB_PASSWORD } } }
+            - { name: DATABASE_URL, value: 'postgres://auth:$(DB_PASSWORD)@postgres:5432/goodfood' }
+            - { name: AUTH_PRIVATE_KEY, valueFrom: { secretKeyRef: { name: secrets, key: AUTH_PRIVATE_KEY } } }
+            - { name: DEMO_PASSWORD, valueFrom: { secretKeyRef: { name: secrets, key: DEMO_PASSWORD } } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth
+spec:
+  selector: { app: auth }
+  ports: [{ port: 3000, targetPort: http }]

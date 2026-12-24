@@ -169,3 +169,24 @@ jobs:
         working-directory: apps/livreur
       - if: failure()
         run: docker compose logs --tail 100
+  # Le déploiement et le test de charge de la soutenance, sur un vrai Minikube vide.
+  kubernetes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node infra/k8s.mjs
+      - run: npm ci && npm run test:local
+        working-directory: contrats
+      - run: node infra/charge.mjs
+      - name: Des pods de catalog s'ajoutent
+        timeout-minutes: 4
+        run: until [ "$(kubectl -n goodfood get hpa catalog -o jsonpath='{.status.currentReplicas}')" -ge 4 ]; do sleep 5; done
+      - name: Aucune lenteur ni erreur pendant la montée en charge
+        run: kubectl -n goodfood wait job/charge --for=condition=Complete --timeout=5m
+      - if: always()
+        run: node infra/charge.mjs --resultat
+      - if: failure()
+        run: kubectl -n goodfood get pods,hpa,events && kubectl -n goodfood logs --prefix --tail 50 -l app --all-containers
