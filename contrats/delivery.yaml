@@ -16,6 +16,7 @@ paths:
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Course' } } } }
         '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
         '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /deliveries/mine:
     get:
       operationId: listerMesCourses
@@ -26,12 +27,15 @@ paths:
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Course' } } } }
         '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
         '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /deliveries/{id}/accept:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
       operationId: accepterCourse
       summary: Prendre une course
-      description: Si deux livreurs acceptent en même temps, un seul l'obtient et l'autre reçoit 409.
+      description: >-
+        Si deux livreurs acceptent en même temps, un seul l'obtient et l'autre reçoit 409.
+        Comme les deux actions suivantes, la rejouer rend 200 sans rien refaire : le téléphone peut perdre la réponse.
       responses: &actionCourse
         '200':
           description: Course à jour
@@ -40,6 +44,7 @@ paths:
         '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
         '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
         '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /deliveries/{id}/pickup:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     post:
@@ -57,7 +62,10 @@ paths:
     get:
       operationId: lireItineraire
       summary: Itinéraire du restaurant au client
-      description: Si le fournisseur de cartes ne répond pas, le service rend une ligne droite avec `source` à `secours`.
+      description: >-
+        Si le calcul du trajet ne répond pas, le service rend une ligne droite avec `source` à `secours`.
+        Sans la position du client, aucun trajet n'est possible : 503 si la recherche d'adresse ne répond pas,
+        404 avec le code ADRESSE_INTROUVABLE si l'adresse n'existe pas sur la carte.
       responses:
         '200':
           description: Itinéraire
