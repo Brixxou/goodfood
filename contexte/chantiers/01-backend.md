@@ -1,10 +1,10 @@
 ---
 titre: Backend de bout en bout
 statut: en-cours
-branche: SCRUM-59-commandes
+branche: SCRUM-63-livraison
 jira: SCRUM-46
 pris_par: Brixxou
-resume: contrats, environnement local, catalog, auth et order faits ; ensuite delivery (SCRUM-63)
+resume: les 4 services tournent, de la commande à la livraison ; ensuite Kubernetes (SCRUM-47)
 maj: 2026-12-24
 ---
 
@@ -28,11 +28,15 @@ Le parcours complet fonctionne en local avec Docker Compose, avant toute interfa
 - `auth` : inscription, connexion, jeton ES256, 4 comptes de démo, 20 essais par minute et par adresse IP. 9 tests, réponses conformes au contrat.
 - `order` : commande au prix de `catalog`, paiement simulé avec clé d'idempotence, annulation, préparation, suivi en direct. 10 tests (`node infra/tests.mjs order`), dont le contrôle des rôles et les événements comparés au contrat.
 - RabbitMQ et `auth` arrêtés : la commande est prise et payée, l'événement part 4 secondes après leur retour.
+- `delivery` : course créée par événement, proposée quand la commande est prête, un seul livreur par course, itinéraire de l'IGN avec réponse de secours. 8 tests (`node infra/tests.mjs delivery`), dont doublons, désordre et contrôle des rôles.
+- Parcours complet à travers la passerelle, du panier à « livrée » : `npm run test:local` et le test de `apps/web`.
+- `delivery` arrêté : la commande est payée et préparée, la course apparaît 1,3 seconde après son redémarrage. PostgreSQL coupé : 503, puis reprise sans redémarrage.
+- Vrai service de l'IGN interrogé avec le code de `delivery` : trajets corrects à Paris et à Marseille, adresses inventées refusées.
 
 ## Reste à faire
 
-1. SCRUM-63 (`delivery`, FastAPI) : lire la file `delivery.commandes`, que `order` remplit déjà. Règles des événements dans `contrats/README.md`.
-2. SCRUM-3 : rôles contrôlés dans `order`. Il reste `delivery`.
+- Interroger l'IGN depuis le conteneur `delivery` : l'environnement de développement utilisé ne le permettait pas. Avec Internet, ouvrir l'itinéraire d'une course et vérifier que `source` vaut `fournisseur`.
+- `order` accepte une adresse à l'autre bout de la France (Paris vers Marseille : 776 km). Fixer une distance maximale si le jury risque d'y penser.
 
 ## Pièges
 

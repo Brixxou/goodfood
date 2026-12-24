@@ -24,7 +24,7 @@ Rien.
 
 ## Reste à faire
 
-Choisir le fournisseur de cartes et d'itinéraire, avec une solution de repli si le réseau de la salle est mauvais.
+L'API est prête (`contrats/delivery.yaml`), itinéraire et réponse de secours compris. Il reste l'application, et le choix du fond de carte à afficher.
 
 ## Pièges
 
