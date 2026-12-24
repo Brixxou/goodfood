@@ -23,6 +23,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 ## Vérifier
 
 - Système agentique : `node .claude/outils/verifier.mjs` puis `node --test .claude/tests/*.test.mjs`
+- Contrats entre services : `npm ci && npm test` dans `contrats/`
 - Services et applications : ajoute ici la commande de test et de lint de chacun quand il est créé.
 
 Annonce comme fait ce que tu as exécuté, avec la commande et son résultat. Ce qui n'a pas pu être testé se dit aussi.

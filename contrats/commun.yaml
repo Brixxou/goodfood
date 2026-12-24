@@ -1,0 +1,60 @@
+# Éléments partagés par les contrats des 4 services.
+components:
+  securitySchemes:
+    jeton:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Jeton signé par auth. Chaque service le vérifie avec la clé publique, sans appeler auth.
+  schemas:
+    Id: { type: string, format: uuid, example: 0b8f6c1e-7a43-4c0e-9f5d-2a1b3c4d5e6f }
+    Centimes:
+      type: integer
+      minimum: 0
+      description: Montant en centimes d'euro, pour éviter les erreurs d'arrondi.
+      example: 1250
+    Position:
+      type: object
+      required: [lat, lng]
+      additionalProperties: false
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90, example: 48.8566 }
+        lng: { type: number, minimum: -180, maximum: 180, example: 2.3522 }
+    Adresse:
+      type: object
+      required: [street, postalCode, city]
+      additionalProperties: false
+      properties:
+        street: { type: string, minLength: 3, maxLength: 200, example: 12 rue de la Paix }
+        postalCode: { type: string, pattern: '^\d{5}$', example: '75002' }
+        city: { type: string, minLength: 1, maxLength: 100, example: Paris }
+        instructions: { type: string, maxLength: 300, example: Code 1234 }
+    StatutCommande:
+      type: string
+      enum: [PENDING_PAYMENT, PAID, PREPARING, READY, DELIVERING, DELIVERED, PAYMENT_FAILED, CANCELLED]
+    Erreur:
+      type: object
+      required: [code, message]
+      additionalProperties: false
+      properties:
+        code: { type: string, description: Stable et destiné au code, example: PLAT_INDISPONIBLE }
+        message: { type: string, description: En français et affichable à l'utilisateur, example: Ce plat n'est plus disponible. }
+  responses:
+    Invalide:
+      description: Requête invalide
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    NonConnecte:
+      description: Jeton absent, expiré ou invalide
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Interdit:
+      description: Le rôle ne permet pas cette action
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Introuvable:
+      description: Élément inexistant, ou qui appartient à quelqu'un d'autre
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Conflit:
+      description: L'état actuel ne permet pas cette action
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }
+    Indisponible:
+      description: Un service nécessaire ne répond pas
+      content: { application/json: { schema: { $ref: '#/components/schemas/Erreur' } } }

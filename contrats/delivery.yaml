@@ -1,0 +1,104 @@
+openapi: 3.1.0
+info:
+  title: delivery
+  version: 1.0.0
+  description: Courses et itinéraires, réservés au rôle livreur. FastAPI.
+servers: [{ url: /api }]
+security: [{ jeton: [] }]
+paths:
+  /deliveries/available:
+    get:
+      operationId: listerCoursesDisponibles
+      summary: Voir les courses à prendre
+      responses:
+        '200':
+          description: Courses prêtes et sans livreur, les plus anciennes d'abord
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Course' } } } }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+  /deliveries/mine:
+    get:
+      operationId: listerMesCourses
+      summary: Voir ses courses en cours
+      responses:
+        '200':
+          description: Courses acceptées et pas encore livrées
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Course' } } } }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+  /deliveries/{id}/accept:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: accepterCourse
+      summary: Prendre une course
+      description: Si deux livreurs acceptent en même temps, un seul l'obtient et l'autre reçoit 409.
+      responses: &actionCourse
+        '200':
+          description: Course à jour
+          content: { application/json: { schema: { $ref: '#/components/schemas/Course' } } }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+  /deliveries/{id}/pickup:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: recupererCommande
+      summary: Confirmer la récupération au restaurant
+      responses: *actionCourse
+  /deliveries/{id}/complete:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      operationId: deposerCommande
+      summary: Confirmer le dépôt chez le client
+      responses: *actionCourse
+  /deliveries/{id}/route:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      operationId: lireItineraire
+      summary: Itinéraire du restaurant au client
+      description: Si le fournisseur de cartes ne répond pas, le service rend une ligne droite avec `source` à `secours`.
+      responses:
+        '200':
+          description: Itinéraire
+          content: { application/json: { schema: { $ref: '#/components/schemas/Itineraire' } } }
+        '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
+components:
+  securitySchemes:
+    jeton: { $ref: 'commun.yaml#/components/securitySchemes/jeton' }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { $ref: 'commun.yaml#/components/schemas/Id' } }
+  schemas:
+    Course:
+      type: object
+      required: [id, orderId, status, restaurant, deliveryAddress, customerName]
+      additionalProperties: false
+      properties:
+        id: { $ref: 'commun.yaml#/components/schemas/Id' }
+        orderId: { $ref: 'commun.yaml#/components/schemas/Id' }
+        status:
+          type: string
+          enum: [WAITING, AVAILABLE, ASSIGNED, PICKED_UP, DELIVERED]
+          description: WAITING tant que le restaurant n'a pas terminé la préparation
+        restaurant:
+          type: object
+          required: [name, address, position]
+          additionalProperties: false
+          properties:
+            name: { type: string }
+            address: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+            position: { $ref: 'commun.yaml#/components/schemas/Position' }
+        deliveryAddress: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+        customerName: { type: string }
+    Itineraire:
+      type: object
+      required: [points, distanceMeters, durationSeconds, source]
+      additionalProperties: false
+      properties:
+        points: { type: array, minItems: 2, items: { $ref: 'commun.yaml#/components/schemas/Position' } }
+        distanceMeters: { type: integer, minimum: 0 }
+        durationSeconds: { type: integer, minimum: 0 }
+        source: { type: string, enum: [fournisseur, secours] }

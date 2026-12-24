@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: catalog
+  version: 1.0.0
+  description: Restaurants et menus, en lecture seule. Rust (Axum). C'est le service mis à l'échelle.
+servers: [{ url: /api }]
+security: []
+paths:
+  /catalog/restaurants:
+    get:
+      operationId: listerRestaurants
+      summary: Lister les restaurants
+      parameters:
+        - { name: city, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Une page de restaurants, triés par nom
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, total]
+                additionalProperties: false
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Restaurant' } }
+                  total: { type: integer, minimum: 0 }
+        '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+  /catalog/restaurants/{id}:
+    get:
+      operationId: lireRestaurant
+      summary: Lire un restaurant et son menu
+      parameters:
+        - { name: id, in: path, required: true, schema: { $ref: 'commun.yaml#/components/schemas/Id' } }
+      responses:
+        '200':
+          description: Restaurant et plats, y compris indisponibles
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [restaurant, dishes]
+                additionalProperties: false
+                properties:
+                  restaurant: { $ref: '#/components/schemas/Restaurant' }
+                  dishes: { type: array, items: { $ref: '#/components/schemas/Plat' } }
+        '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+components:
+  schemas:
+    Restaurant:
+      type: object
+      required: [id, name, address, position, open]
+      additionalProperties: false
+      properties:
+        id: { $ref: 'commun.yaml#/components/schemas/Id' }
+        name: { type: string, example: GoodFood Opéra }
+        address: { $ref: 'commun.yaml#/components/schemas/Adresse' }
+        position: { $ref: 'commun.yaml#/components/schemas/Position' }
+        open: { type: boolean }
+        imageUrl: { type: string, format: uri }
+    Plat:
+      type: object
+      required: [id, name, category, priceCents, available]
+      additionalProperties: false
+      properties:
+        id: { $ref: 'commun.yaml#/components/schemas/Id' }
+        name: { type: string, example: Burger maison }
+        description: { type: string }
+        category: { type: string, example: Plats }
+        priceCents: { $ref: 'commun.yaml#/components/schemas/Centimes' }
+        available: { type: boolean }
+        imageUrl: { type: string, format: uri }
