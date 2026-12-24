@@ -23,6 +23,7 @@ services:
       auth: { condition: service_healthy }
       catalog: { condition: service_healthy }
       order: { condition: service_healthy }
+      delivery: { condition: service_healthy }
       web: { condition: service_healthy }
 
   postgres:
@@ -83,6 +84,16 @@ services:
       CATALOG_URL: http://catalog:3000
       AUTH_JWKS_URL: http://auth:3000/auth/.well-known/jwks.json
     # Pas besoin d'attendre RabbitMQ, catalog ou auth : order démarre sans eux et s'y connecte dès qu'ils répondent.
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  delivery:
+    build: ./services/delivery
+    environment:
+      DATABASE_URL: postgres://delivery:${DELIVERY_DB_PASSWORD}@postgres:5432/goodfood
+      RABBITMQ_URL: amqp://goodfood:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      AUTH_JWKS_URL: http://auth:3000/auth/.well-known/jwks.json
+    # Démarre sans RabbitMQ ni auth, comme order.
     depends_on:
       postgres: { condition: service_healthy }
 
