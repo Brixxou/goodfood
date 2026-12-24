@@ -20,6 +20,7 @@ services:
       interval: 5s
       retries: 10
     depends_on:
+      auth: { condition: service_healthy }
       catalog: { condition: service_healthy }
 
   postgres:
@@ -55,6 +56,15 @@ services:
       interval: 10s
       timeout: 10s
       retries: 12
+
+  auth:
+    build: ./services/auth
+    environment:
+      DATABASE_URL: postgres://auth:${AUTH_DB_PASSWORD}@postgres:5432/goodfood
+      AUTH_PRIVATE_KEY: ${AUTH_PRIVATE_KEY:?lance node infra/local.mjs}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?lance node infra/local.mjs}
+    depends_on:
+      postgres: { condition: service_healthy }
 
   catalog:
     build: ./services/catalog

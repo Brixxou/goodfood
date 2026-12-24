@@ -1,10 +1,10 @@
 ---
 titre: Backend de bout en bout
 statut: en-cours
-branche: SCRUM-58-catalog
+branche: SCRUM-1-comptes
 jira: SCRUM-46
 pris_par: Brixxou
-resume: contrats, environnement local et catalog faits ; ensuite order (SCRUM-59) et auth (SCRUM-1)
+resume: contrats, environnement local, catalog et auth faits ; ensuite order (SCRUM-59)
 maj: 2026-12-24
 ---
 
@@ -23,18 +23,20 @@ Le parcours complet fonctionne en local avec Docker Compose, avant toute interfa
 ## Fait et vérifié
 
 - Contrats des 4 services et des 4 événements dans `contrats/` : `npm test` passe (4 fichiers OpenAPI valides, 5 tests).
-- `node infra/local.mjs` démarre PostgreSQL, RabbitMQ, Traefik et `catalog` sous Linux. Un rôle ne lit pas le schéma d'un autre service.
+- `node infra/local.mjs` démarre PostgreSQL, RabbitMQ, Traefik, `auth` et `catalog` sous Linux. Un rôle ne lit pas le schéma d'un autre service.
 - `catalog` : 150 restaurants et 12 plats chacun, 11 tests, réponses conformes au contrat à travers la passerelle (`npm run test:local`). Base coupée : 503, puis reprise sans redémarrage.
+- `auth` : inscription, connexion, jeton ES256, 4 comptes de démo, 20 essais par minute et par adresse IP. 9 tests, réponses conformes au contrat.
 
 ## Reste à faire
 
-1. Faire relire `contrats/README.md` par les deux autres membres, puis fusionner SCRUM-56, puis cette branche, qui part d'elle.
-2. SCRUM-59 (`order`) : lire les prix dans `http://catalog:3000/catalog/restaurants/{id}`. Son schéma et son rôle PostgreSQL s'appellent `orders`, car `order` est un mot réservé en SQL.
-3. SCRUM-1 et SCRUM-3 (`auth`).
-4. SCRUM-57 : essayer `node infra/local.mjs` sur les trois postes.
+1. SCRUM-59 (`order`) : partir de la structure de `services/auth`, et lire les prix dans `http://catalog:3000/catalog/restaurants/{id}`. Son schéma et son rôle PostgreSQL s'appellent `orders`, car `order` est un mot réservé en SQL.
+2. SCRUM-3 : le rôle est dans le jeton. Il reste à le contrôler dans `order` et `delivery`, avec un test de refus.
+3. SCRUM-57 : essayer `node infra/local.mjs` sur les trois postes.
 
 ## Pièges
 
+- La limite d'essais de `auth` est gardée en mémoire, donc par pod. Avec Docker Desktop, tous les clients peuvent avoir la même adresse IP.
+- Les comptes de démo gardent le mot de passe de leur création : si `DEMO_PASSWORD` change, relancer avec `--vider`.
 - Non testé sous Windows ni macOS.
 - Les 150 restaurants sont fictifs : les villes sont bien placées, mais la rue ne correspond pas à la position. L'itinéraire part de la position.
 - Dans les contrats YAML, une description entre accolades qui contient une virgule doit être entre guillemets, sinon elle crée une fausse clé. Un test le détecte.

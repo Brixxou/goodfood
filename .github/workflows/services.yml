@@ -30,6 +30,32 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
+  auth:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/auth
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres?options=-csearch_path%3Dauth
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: services/auth/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA auth'
+      - run: npm test
+
   environnement-local:
     runs-on: ubuntu-latest
     steps:
