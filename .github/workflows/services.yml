@@ -56,6 +56,24 @@ jobs:
       - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA auth'
       - run: npm test
 
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      # Les types doivent correspondre au contrat.
+      - run: npm run types && git diff --exit-code src/api
+      - run: npx next typegen && npm run lint
+      - run: npm run build
+
   environnement-local:
     runs-on: ubuntu-latest
     steps:

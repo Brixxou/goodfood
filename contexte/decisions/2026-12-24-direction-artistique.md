@@ -29,7 +29,7 @@ Garder l'ambiance et l'adapter à 150 restaurants.
 
 ## Conséquences
 
-- Le nom, le logo, les textes et les photos de la maquette ne sont pas repris : GoodFood a les siens, et les photos doivent être libres de droits.
+- Le nom, le logo, les textes et les photos de la maquette ne sont pas repris : GoodFood a les siens, et les photos doivent être libres de droits. Celles du site (`apps/web/public`) sont générées par IA, dans une même série.
 - Points de fidélité et favoris n'entrent pas dans la première version. Les écrans utiles sont le menu, la fiche d'un plat, le panier et le suivi.
 - Le web est pensé pour l'ordinateur aussi, car c'est lui que le jury verra projeté : menu en grille, panier visible à côté.
 - L'application livreur garde les couleurs mais va au plus simple : grande carte, gros boutons, textes lisibles dehors, pas de photo décorative.

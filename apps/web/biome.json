@@ -1,0 +1,21 @@
+{
+  "files": {
+    "includes": ["src/**", "*.json", "*.ts", "!package-lock.json", "!src/api/catalog.ts", "!next-env.d.ts"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 110
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noDescendingSpecificity": "off"
+      }
+    }
+  }
+}
