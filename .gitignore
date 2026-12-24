@@ -15,6 +15,10 @@ CLAUDE.local.md
 node_modules/
 dist/
 .next/
+next-env.d.ts
+*.tsbuildinfo
+# Réécrit par next dev
+apps/web/AGENTS.md
 .expo/
 target/
 __pycache__/
