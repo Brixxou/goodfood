@@ -1,0 +1,59 @@
+# Le projet
+
+Source : consignes orales de l'enseignant et contexte GoodFood. Ce fichier change seulement si les consignes changent.
+
+## Éliminatoire s'il en manque un
+
+1. Un backend en micro-services écrit avec **3 technologies différentes**.
+2. Un **orchestrateur** (Kubernetes, Minikube suffit).
+3. Une **application web** où l'on peut au minimum **passer une commande**.
+4. Une **application mobile pour le livreur** : prendre une commande, **avoir un itinéraire**, déposer la commande.
+
+## Attendu aussi
+
+- Politique de sécurité applicative.
+- Politique de qualité : SonarQube, avec un bon score.
+- Politique de tests.
+- Axes d'amélioration.
+- Un scénario d'échec prévu dans la démo.
+- Un test de charge qui montre des pods ajoutés dans le cluster. Il se lance en une commande au début de la démo, on montre le résultat plus tard.
+
+## Soutenance
+
+20 minutes, plus 15 de questions (30 minutes possibles en prenant sur les questions). Ordre :
+
+1. Architecture cible du bloc 1.
+2. Architecture réelle et explication des écarts : changement d'équipe, donc de compétences.
+3. Démo, la plus grosse partie.
+4. Politiques de sécurité, qualité et tests.
+5. Améliorations.
+
+## Architecture
+
+| Techno | Services | Pourquoi |
+|---|---|---|
+| NestJS (TypeScript) | `auth`, `order` | cadre strict pour les règles métier, la validation, la sécurité |
+| Rust (Axum) | `catalog` | démarrage quasi immédiat et faible empreinte : c'est lui qu'on met à l'échelle |
+| FastAPI (Python) | `delivery` | événements et calcul d'itinéraire |
+
+Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js, mobile livreur en Expo (React Native). Le paiement simulé est un module isolé dans `order`. Les statuts de ces choix sont dans `contexte/decisions/`.
+
+## Règles métier
+
+- Un panier contient les plats d'un seul restaurant.
+- Le total est toujours recalculé côté serveur.
+- Le paiement porte une clé d'idempotence.
+- Cycle d'une commande : `PENDING_PAYMENT` → `PAID` → `PREPARING` → `READY` → `DELIVERING` → `DELIVERED`, avec `PAYMENT_FAILED` et `CANCELLED`.
+- La livraison naît seulement de l'événement `payment.succeeded`.
+
+## Démo
+
+- Nominal : commander sur le web, suivre le statut en direct, livrer depuis le mobile avec l'itinéraire.
+- Échec : paiement refusé, la commande est annulée proprement.
+- Résilience : `delivery` est coupé, la commande passe quand même, la course arrive au redémarrage.
+- Charge : le nombre de pods de `catalog` augmente.
+
+## À confirmer par l'équipe
+
+- Gel du code le 19/02/2027 et soutenance la semaine du 22/02/2027 : dates reprises de l'ancien dépôt.
+- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Elle est nécessaire pour expliquer les écarts.

@@ -1,0 +1,23 @@
+# Propre à chaque machine ou à chaque compte
+.claude/local/
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dépendances et builds
+node_modules/
+dist/
+.next/
+.expo/
+target/
+__pycache__/
+.venv/
+coverage/
+.DS_Store

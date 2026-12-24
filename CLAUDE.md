@@ -1,0 +1,27 @@
+# GoodFood
+
+Commande de repas en ligne pour une franchise de 150 restaurants. Projet collectif CESI, soutenu devant un jury : le code doit tourner en démo et chaque membre de l'équipe doit pouvoir l'expliquer.
+
+Ce qu'il faut livrer, l'architecture et le vocabulaire : `contexte/projet.md`. À lire avant toute décision technique ou fonctionnelle.
+
+## Plusieurs comptes Claude travaillent ici
+
+Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce qui n'est pas dans le dépôt et poussé n'existe pas pour eux.
+
+- L'état du projet est injecté au démarrage : branche, chantiers ouverts sur toutes les branches, décisions.
+- Un chantier = un fichier dans `contexte/chantiers/` = une branche. Avant de coder, ouvre ou reprends le chantier concerné (skill chantier). Si un autre compte l'a déjà en cours, dis-le au lieu de le doubler.
+- Quand une partie est finie, au moment de pousser ou avant de s'arrêter, mets le fichier du chantier à jour (skill passation). Le push est refusé si le code a avancé sans lui.
+- Un choix que quelqu'un pourrait remettre en cause plus tard, devant le jury par exemple, va dans `contexte/decisions/` (skill decision).
+- Un piège ou une convention durable va dans la règle du dossier concerné, sous `.claude/rules/`. La mémoire automatique est coupée exprès : elle resterait sur une seule machine.
+
+## Git
+
+- `main` n'avance que par pull request. Commits petits, message en français à l'impératif.
+- Le jury peut demander l'historique : garde les vraies dates et les vrais auteurs, sans réécrire ce qui est poussé.
+
+## Vérifier
+
+- Système agentique : `node .claude/outils/verifier.mjs` puis `node --test .claude/tests/*.test.mjs`
+- Services et applications : ajoute ici la commande de test et de lint de chacun quand il est créé.
+
+Annonce comme fait ce que tu as exécuté, avec la commande et son résultat. Ce qui n'a pas pu être testé se dit aussi.

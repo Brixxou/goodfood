@@ -1,0 +1,30 @@
+---
+titre: Application mobile livreur
+statut: a-faire
+branche: 
+pris_par: 
+resume: prendre une course, suivre un itinéraire, déposer la commande
+maj: 2026-12-24
+---
+
+## Objectif
+
+Un livreur traite une course de bout en bout sur un téléphone.
+
+## Fini quand
+
+- Voir les courses disponibles, en accepter une, voir l'itinéraire sur une carte, confirmer le dépôt.
+- Le statut change en direct côté client web.
+- Démontré sur un vrai téléphone ou un émulateur.
+
+## Fait et vérifié
+
+Rien.
+
+## Reste à faire
+
+Choisir le fournisseur de cartes et d'itinéraire, avec une solution de repli si le réseau de la salle est mauvais.
+
+## Pièges
+
+- L'itinéraire est éliminatoire : le traiter en premier, pas à la fin.
