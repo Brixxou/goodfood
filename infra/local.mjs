@@ -35,6 +35,8 @@ if (manquants.length) {
 
 if (process.argv.includes('--vider')) docker('down', '--volumes');
 docker('up', '--build', '--detach', '--wait');
+// Git remplace routes.yaml au lieu de le modifier : une passerelle déjà lancée garderait les anciennes routes.
+docker('up', '--detach', '--wait', '--force-recreate', '--no-deps', 'passerelle');
 console.log('\nPrêt : http://localhost:8080');
 console.log('Comptes : client@, cuisine@, livreur@ et admin@goodfood.demo (DEMO_PASSWORD dans .env)');
 console.log('RabbitMQ : http://localhost:15672 (utilisateur goodfood, RABBITMQ_PASSWORD dans .env)');

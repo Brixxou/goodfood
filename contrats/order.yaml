@@ -59,6 +59,7 @@ paths:
         '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
         '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
         '403': { $ref: 'commun.yaml#/components/responses/Interdit' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /orders/{id}:
     parameters: [{ $ref: '#/components/parameters/Id' }]
     get:

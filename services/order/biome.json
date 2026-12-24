@@ -1,0 +1,9 @@
+{
+  "files": { "includes": ["src/**", "test/**", "*.json", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "javascript": {
+    "formatter": { "quoteStyle": "single" },
+    "parser": { "unsafeParameterDecoratorsEnabled": true }
+  },
+  "linter": { "rules": { "style": { "useImportType": "off" } } }
+}
