@@ -1,0 +1,187 @@
+﻿Work item ID,Work type,Summary,Description,Parent,Priority,Story points,Labels
+1,Epic,Backend de bout en bout,"Le parcours complet fonctionne en local avec Docker Compose, avant toute interface.
+
+Suivi technique : contexte/chantiers/01-backend.md",,High,,
+2,Epic,Kubernetes et test de charge,"Tout le backend tourne sur Minikube et la montée en charge se voit.
+
+Suivi technique : contexte/chantiers/02-kubernetes.md",,High,,
+3,Epic,Application web client,"Un client passe une commande depuis le navigateur.
+
+Suivi technique : contexte/chantiers/03-web.md",,High,,
+4,Epic,Application mobile livreur,"Un livreur traite une course de bout en bout sur un téléphone.
+
+Suivi technique : contexte/chantiers/04-mobile-livreur.md",,High,,
+5,Epic,"Qualité, sécurité et tests","Les politiques demandées existent et sont prouvées par des mesures.
+
+Suivi technique : contexte/chantiers/05-qualite-securite.md",,High,,
+6,Epic,Soutenance et démo,"Une présentation de 20 minutes répétée, avec une démo qui marche.
+
+Suivi technique : contexte/chantiers/06-soutenance.md",,High,,
+101,Story,Définir les contrats d'API et d'événements,"En tant que développeur, je veux des contrats partagés pour avancer sans attendre les autres services.
+
+Critères d'acceptation :
+* Un fichier OpenAPI par service
+* Le format de chaque événement est décrit
+* Contrats relus par toute l'équipe",1,Highest,3,sprint-1
+102,Story,Lancer l'environnement local en une commande,"En tant que développeur, je veux démarrer tout le backend sur mon poste.
+
+Critères d'acceptation :
+* PostgreSQL, RabbitMQ et Traefik démarrent avec Docker Compose
+* Testé sur les 3 postes",1,Highest,5,sprint-1
+103,Story,Consulter les restaurants et leurs menus,"En tant que client, je veux voir les restaurants et leurs plats pour choisir.
+
+Critères d'acceptation :
+* Service catalog en Rust
+* Liste des restaurants et menu de chacun
+* Tests unitaires",1,Highest,5,sprint-1
+104,Story,S'inscrire et se connecter,"En tant qu'utilisateur, je veux un compte pour accéder à mon espace.
+
+Critères d'acceptation :
+* Service auth en NestJS
+* Rôles client, restaurant et livreur
+* Un accès sans le bon rôle est refusé",1,High,5,sprint-1
+105,Story,Composer un panier et passer commande,"En tant que client, je veux commander les plats d'un restaurant.
+
+Critères d'acceptation :
+* Service order en NestJS
+* Un seul restaurant par panier
+* Le total est recalculé côté serveur",1,Highest,8,sprint-1
+106,Story,Payer une commande,"En tant que client, je veux payer pour confirmer ma commande.
+
+Critères d'acceptation :
+* Paiement simulé avec clé d'idempotence : payer deux fois ne débite qu'une fois
+* Un refus passe la commande en échec sans créer de course",1,Highest,5,sprint-2
+107,Story,Créer la course après paiement,"En tant que livreur, je veux recevoir une course dès qu'une commande est payée.
+
+Critères d'acceptation :
+* Service delivery en FastAPI
+* Événement transmis par RabbitMQ
+* delivery arrêté : la commande passe, la course arrive au redémarrage",1,Highest,8,sprint-2
+108,Story,Calculer l'itinéraire d'une course,"En tant que livreur, je veux le trajet du restaurant au client.
+
+Critères d'acceptation :
+* L'API rend un tracé, une distance et une durée
+* Comportement prévu si le fournisseur ne répond pas",1,Highest,5,sprint-2
+109,Story,Préparer une commande,"En tant que restaurant, je veux signaler qu'une commande est en préparation puis prête.
+
+Critères d'acceptation :
+* Seul le restaurant concerné peut changer le statut
+* Une transition impossible est refusée",1,High,3,sprint-2
+110,Story,Tester le parcours complet du backend,"En tant qu'équipe, nous voulons un test qui couvre commande, paiement et livraison.
+
+Critères d'acceptation :
+* Le test passe en local et dans la CI
+* Cas nominal et paiement refusé couverts",1,High,3,sprint-2
+111,Story,Déployer sur Minikube en une commande,"En tant qu'équipe, nous voulons installer le projet sur un cluster vide.
+
+Critères d'acceptation :
+* Tous les services démarrent
+* Testé sur la machine de démo",2,Highest,8,sprint-2
+112,Story,Mettre catalog à l'échelle automatiquement,"En tant qu'exploitant, je veux des pods ajoutés quand la charge monte.
+
+Critères d'acceptation :
+* HorizontalPodAutoscaler et metrics-server configurés
+* Le nombre de pods monte puis redescend",2,High,3,sprint-3
+113,Story,Lancer le test de charge en une commande,"En tant que présentateur, je veux montrer la montée en charge.
+
+Critères d'acceptation :
+* Une seule commande
+* Résultat encore visible plus tard dans la démo",2,High,3,sprint-3
+114,Story,Afficher les restaurants et les menus sur le web,"En tant que client, je veux parcourir l'offre depuis mon navigateur.
+
+Critères d'acceptation :
+* Données réelles de catalog
+* Chargement et erreurs gérés",3,Highest,3,sprint-2
+115,Story,Commander depuis le web,"En tant que client, je veux remplir mon panier et valider ma commande.
+
+Critères d'acceptation :
+* La commande est créée dans order
+* Le total affiché vient du serveur",3,Highest,5,sprint-2
+116,Story,Payer et gérer un refus sur le web,"En tant que client, je veux comprendre un refus et réessayer.
+
+Critères d'acceptation :
+* Message clair en cas de refus
+* Nouvel essai possible",3,High,3,sprint-3
+117,Story,Suivre ma commande en direct,"En tant que client, je veux voir le statut évoluer sans recharger.
+
+Critères d'acceptation :
+* Le statut change à l'écran jusqu'à « livrée »",3,High,5,sprint-3
+118,Story,Écran cuisine du restaurant,"En tant que restaurant, je veux voir mes commandes et les passer à « prête ».
+
+Critères d'acceptation :
+* Liste des commandes payées
+* Boutons « en préparation » et « prête »",3,High,3,sprint-3
+119,Story,Tester la commande de bout en bout sur le web,"En tant qu'équipe, nous voulons détecter une régression du parcours client.
+
+Critères d'acceptation :
+* Test automatisé lancé par la CI",3,Medium,3,sprint-3
+120,Story,Voir les courses disponibles,"En tant que livreur, je veux me connecter et voir les courses à prendre.
+
+Critères d'acceptation :
+* Connexion avec un compte livreur
+* Liste à jour",4,Highest,3,sprint-3
+121,Story,Prendre une course,"En tant que livreur, je veux accepter une course pour qu'elle me soit réservée.
+
+Critères d'acceptation :
+* Deux livreurs ne peuvent pas prendre la même course",4,Highest,3,sprint-3
+122,Story,Suivre l'itinéraire sur une carte,"En tant que livreur, je veux voir mon trajet jusqu'au client.
+
+Critères d'acceptation :
+* Tracé affiché sur la carte
+* Démontré sur téléphone ou émulateur",4,Highest,5,sprint-3
+123,Story,Confirmer le dépôt,"En tant que livreur, je veux indiquer que la commande est livrée.
+
+Critères d'acceptation :
+* Le client voit « livrée » sur le web",4,Highest,2,sprint-3
+124,Story,Livrer avec un mauvais réseau,"En tant que livreur, je veux garder ma course affichée si le réseau tombe.
+
+Critères d'acceptation :
+* L'itinéraire déjà chargé reste visible
+* L'application le signale clairement",4,High,3,sprint-3
+125,Story,Vérifier chaque pull request automatiquement,"En tant qu'équipe, nous voulons bloquer un code cassé avant la fusion.
+
+Critères d'acceptation :
+* Tests et lint des 3 langages dans la CI
+* Un échec bloque la fusion",5,High,5,sprint-1
+126,Story,Mesurer la qualité avec SonarQube,"En tant qu'équipe, nous voulons suivre la qualité dès le début.
+
+Critères d'acceptation :
+* Les 3 langages sont analysés
+* Quality gate définie",5,High,5,sprint-1
+127,Story,Détecter les failles et les secrets,"En tant qu'équipe, nous voulons être alertés d'une dépendance vulnérable.
+
+Critères d'acceptation :
+* Scans dans la CI, échec non masqué",5,High,3,sprint-3
+128,Story,Rédiger la politique de sécurité,"En tant que jury, je veux comprendre comment l'application est protégée.
+
+Critères d'acceptation :
+* Décrit ce qui est réellement en place",5,High,2,sprint-4
+129,Story,Rédiger la politique de qualité,"En tant que jury, je veux voir les règles et le score obtenu.
+
+Critères d'acceptation :
+* Score SonarQube à l'appui",5,High,2,sprint-4
+130,Story,Rédiger la politique de tests,"En tant que jury, je veux savoir ce qui est testé et pourquoi.
+
+Critères d'acceptation :
+* Types de tests et résultats à l'appui",5,High,2,sprint-4
+131,Story,Écrire le script de démo,"En tant que présentateur, je veux un déroulé minuté.
+
+Critères d'acceptation :
+* Parcours nominal, paiement refusé, coupure de delivery, montée en charge",6,High,3,sprint-3
+132,Story,Préparer les données de démo,"En tant que présentateur, je veux repartir d'un état propre.
+
+Critères d'acceptation :
+* Remise à zéro en une commande",6,High,2,sprint-4
+133,Story,Préparer les slides,"En tant que présentateur, je veux un support de 20 minutes.
+
+Critères d'acceptation :
+* Architecture, écarts, politiques, axes d'amélioration",6,Highest,5,sprint-4
+134,Story,Répéter la soutenance,"En tant qu'équipe, nous voulons tenir le temps et répondre aux questions.
+
+Critères d'acceptation :
+* Deux répétitions complètes sans erreur
+* Chacun sait expliquer chaque service",6,Highest,3,sprint-4
+135,Story,Filmer une démo de secours,"En tant que présentateur, je veux une solution si la démo plante.
+
+Critères d'acceptation :
+* Vidéo complète disponible hors ligne",6,High,1,sprint-4

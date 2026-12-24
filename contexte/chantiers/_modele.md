@@ -2,6 +2,7 @@
 titre: 
 statut: a-faire
 branche: 
+jira: 
 pris_par: 
 resume: une phrase, lue par tous les comptes au démarrage
 maj: AAAA-MM-JJ

@@ -46,6 +46,17 @@ Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js
 - Cycle d'une commande : `PENDING_PAYMENT` → `PAID` → `PREPARING` → `READY` → `DELIVERING` → `DELIVERED`, avec `PAYMENT_FAILED` et `CANCELLED`.
 - La livraison naît seulement de l'événement `payment.succeeded`.
 
+## Suivi agile
+
+Le projet est suivi dans Jira, que le jury regardera. Backlog de départ : `contexte/jira/backlog.csv`.
+
+| Sprint | Dates | But |
+|---|---|---|
+| 1 | 04/01 au 15/01/2027 | contrats, socle, catalogue, comptes, commande |
+| 2 | 18/01 au 29/01/2027 | paiement, livraison, Kubernetes, commande sur le web |
+| 3 | 01/02 au 12/02/2027 | mobile livreur, suivi en direct, montée en charge |
+| 4 | 15/02 au 19/02/2027 | politiques, corrections, répétitions |
+
 ## Démo
 
 - Nominal : commander sur le web, suivre le statut en direct, livrer depuis le mobile avec l'itinéraire.
@@ -56,4 +67,4 @@ Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js
 ## À confirmer par l'équipe
 
 - Gel du code le 19/02/2027 et soutenance la semaine du 22/02/2027 : dates reprises de l'ancien dépôt.
-- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Elle est nécessaire pour expliquer les écarts.
+- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Une présentation courte des écarts suffit.

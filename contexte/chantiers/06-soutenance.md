@@ -23,7 +23,7 @@ Rien.
 
 ## Reste à faire
 
-Récupérer l'architecture cible du bloc 1 pour présenter les écarts.
+Présenter brièvement l'architecture cible du bloc 1 et les écarts : la démo reste le cœur de la soutenance.
 
 ## Pièges
 

@@ -17,7 +17,8 @@ if (!commit && !push) process.exit(0);
 const racine = racineDepuis(entree.cwd ?? process.cwd());
 const branche = brancheCourante(racine);
 const mainDistante = git(racine, ['rev-parse', '--verify', '--quiet', 'origin/main']);
-const horsContexte = (fichiers) => fichiers.filter((f) => !f.startsWith('contexte/'));
+// Le système agentique et les .md de la racine se modifient sans chantier, par exemple avec /maj-systeme.
+const horsContexte = (fichiers) => fichiers.filter((f) => !/^(contexte|\.claude)\/|^[^/]+\.md$/.test(f));
 
 // « git add . && git commit » : rien n'est encore indexé ici, donc on regarde tout ce qui a changé.
 const aExaminer = new Set(commit ? fichiersModifies(racine) : []);
