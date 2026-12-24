@@ -24,6 +24,24 @@ node infra/local.mjs
 
 La commande crée les mots de passe dans `.env`, construit le site et les services, puis attend qu'ils soient prêts. Le site est ensuite sur http://localhost:8080 et l'API sur http://localhost:8080/api. Les comptes `client@`, `cuisine@`, `livreur@` et `admin@goodfood.demo` partagent le mot de passe `DEMO_PASSWORD` de `.env`. Pour repartir de données neuves, ajoute `--vider`.
 
+## Lancer sur Kubernetes
+
+C'est la version de la soutenance. Il faut Docker, [Minikube](https://minikube.sigs.k8s.io/docs/start/), `kubectl` et 4 Go de mémoire donnés à Docker.
+
+```bash
+node infra/k8s.mjs
+```
+
+La commande crée le cluster, construit les images, les y copie et déploie tout. Les adresses et les comptes sont les mêmes qu'au-dessus. Relance-la après une modification : seuls les services changés redémarrent. Pour repartir d'un cluster vide, ajoute `--vider`. Les deux environnements utilisent le port 8080, donc un seul tourne à la fois : la commande arrête Compose, et `minikube stop -p goodfood` arrête le cluster.
+
+Le test de charge dure 4 minutes et rend le terminal tout de suite :
+
+```bash
+node infra/charge.mjs
+```
+
+Pendant ou après, `node infra/charge.mjs --resultat` montre les pods ajoutés et les temps de réponse.
+
 ## Lancer l'application du livreur
 
 Le backend doit tourner. Installe Expo Go sur ton téléphone, mets-le sur le même Wi-Fi que l'ordinateur, puis :

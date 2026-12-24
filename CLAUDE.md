@@ -25,6 +25,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 - Système agentique : `node .claude/outils/verifier.mjs` puis `node --test .claude/tests/*.test.mjs`
 - Contrats entre services : `npm ci && npm test` dans `contrats/`
 - Environnement local : `node infra/local.mjs`, puis `npm run test:local` dans `contrats/`, qui compare les vraies réponses aux contrats
+- Kubernetes : `node infra/k8s.mjs`, puis `npm run test:local` dans `contrats/`. Charge : `node infra/charge.mjs`, puis `node infra/charge.mjs --resultat`
 - `services/catalog` : `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` avec `DATABASE_URL` (rôle `catalog`, mot de passe dans `.env`)
 - `services/auth` : `npm ci`, `npm run lint`, `npm test` avec `DATABASE_URL` (rôle `auth`)
 - `services/order` : `npm ci`, `npm run lint`, puis `node infra/tests.mjs order` à la racine, qui teste dans une base et un espace RabbitMQ à part
