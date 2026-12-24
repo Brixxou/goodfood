@@ -7,7 +7,8 @@
   },
   "scripts": {
     "lint": "redocly lint",
-    "test": "redocly lint && node --test"
+    "test": "redocly lint && node --test contrats.test.mjs",
+    "test:local": "node --test passerelle.test.mjs"
   },
   "devDependencies": {
     "@redocly/cli": "^2.99.0",

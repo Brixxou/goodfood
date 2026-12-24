@@ -27,6 +27,7 @@ paths:
                   items: { type: array, items: { $ref: '#/components/schemas/Restaurant' } }
                   total: { type: integer, minimum: 0 }
         '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /catalog/restaurants/{id}:
     get:
       operationId: lireRestaurant
@@ -46,6 +47,7 @@ paths:
                   restaurant: { $ref: '#/components/schemas/Restaurant' }
                   dishes: { type: array, items: { $ref: '#/components/schemas/Plat' } }
         '404': { $ref: 'commun.yaml#/components/responses/Introuvable' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
 components:
   schemas:
     Restaurant:

@@ -1,0 +1,17 @@
+# Routes publiques. Chaque service reçoit l'adresse sans /api, comme dans contrats/.
+# Ce qui n'est pas écrit ici, dont /health, n'est pas accessible de l'extérieur.
+http:
+  middlewares:
+    sans-api:
+      stripPrefix:
+        prefixes: [/api]
+  routers:
+    catalog:
+      rule: PathPrefix(`/api/catalog`)
+      middlewares: [sans-api]
+      service: catalog
+  services:
+    catalog:
+      loadBalancer:
+        servers:
+          - url: http://catalog:3000

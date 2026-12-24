@@ -1,0 +1,68 @@
+# Environnement local. À lancer avec : node infra/local.mjs
+name: goodfood
+
+services:
+  passerelle:
+    image: traefik:v3.8.3
+    command:
+      - --entrypoints.web.address=:8080
+      - --providers.file.filename=/etc/traefik/routes.yaml
+      # Port de contrôle interne, sinon Traefik prend 8080 lui aussi.
+      - --entrypoints.traefik.address=127.0.0.1:8081
+      - --ping=true
+      - --global.checknewversion=false
+      - --global.sendanonymoususage=false
+    # Ouvert sur le réseau local : le téléphone du livreur doit pouvoir l'atteindre.
+    ports: ['8080:8080']
+    volumes: ['./infra/traefik/routes.yaml:/etc/traefik/routes.yaml:ro']
+    healthcheck:
+      test: [CMD, traefik, healthcheck, --ping, "--entrypoints.traefik.address=127.0.0.1:8081"]
+      interval: 5s
+      retries: 10
+    depends_on:
+      catalog: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: goodfood
+      POSTGRES_DB: goodfood
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?lance node infra/local.mjs}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?lance node infra/local.mjs}
+      CATALOG_DB_PASSWORD: ${CATALOG_DB_PASSWORD:?lance node infra/local.mjs}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?lance node infra/local.mjs}
+      DELIVERY_DB_PASSWORD: ${DELIVERY_DB_PASSWORD:?lance node infra/local.mjs}
+    ports: ['127.0.0.1:5432:5432']
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Par TCP : pendant l'initialisation, PostgreSQL n'écoute que sur son socket.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, goodfood]
+      interval: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4.4.2-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: goodfood
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?lance node infra/local.mjs}
+    ports: ['127.0.0.1:5672:5672', '127.0.0.1:15672:15672']
+    volumes: ['rabbitmq:/var/lib/rabbitmq']
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, check_port_connectivity]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  catalog:
+    build: ./services/catalog
+    environment:
+      DATABASE_URL: postgres://catalog:${CATALOG_DB_PASSWORD}@postgres:5432/goodfood
+    depends_on:
+      postgres: { condition: service_healthy }
+
+volumes:
+  postgres:
+  rabbitmq:

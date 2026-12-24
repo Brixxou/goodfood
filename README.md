@@ -2,7 +2,7 @@
 
 Commande de repas en ligne pour une franchise de 150 restaurants. Projet collectif CESI.
 
-Le code n'a pas encore commencé. Ce dépôt contient pour l'instant le système qui permet d'y travailler avec Claude Code depuis plusieurs abonnements. Le travail antérieur est dans [Sounken/GoodFood-CESI](https://github.com/Sounken/GoodFood-CESI).
+Ce dépôt contient le code et le système qui permet d'y travailler avec Claude Code depuis plusieurs abonnements. Le travail antérieur est dans [Sounken/GoodFood-CESI](https://github.com/Sounken/GoodFood-CESI).
 
 ## Démarrer
 
@@ -13,6 +13,16 @@ Il faut Git, Node 20 ou plus et Claude Code 2.1.354 ou plus (`claude update`), v
 3. Dis sur quoi tu veux travailler, par exemple « prends le chantier 01 ».
 
 Avec claude.ai/code, choisis simplement ce dépôt.
+
+## Lancer le backend
+
+Il faut Docker Desktop (ou Docker et Compose) et Node 20 ou plus.
+
+```bash
+node infra/local.mjs
+```
+
+La commande crée les mots de passe dans `.env`, construit les services et attend qu'ils soient prêts. L'API répond ensuite sur http://localhost:8080/api/catalog/restaurants. Pour repartir de données neuves, ajoute `--vider`.
 
 ## Travailler à plusieurs comptes
 
