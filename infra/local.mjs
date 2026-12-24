@@ -1,4 +1,4 @@
-// Démarre tout le backend en local : node infra/local.mjs
+// Démarre le site et le backend en local : node infra/local.mjs
 // Repartir de zéro, données comprises : node infra/local.mjs --vider
 import { spawnSync } from 'node:child_process';
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
@@ -35,6 +35,6 @@ if (manquants.length) {
 
 if (process.argv.includes('--vider')) docker('down', '--volumes');
 docker('up', '--build', '--detach', '--wait');
-console.log('\nPrêt : http://localhost:8080/api/catalog/restaurants');
+console.log('\nPrêt : http://localhost:8080');
 console.log('Comptes : client@, cuisine@, livreur@ et admin@goodfood.demo (DEMO_PASSWORD dans .env)');
 console.log('RabbitMQ : http://localhost:15672 (utilisateur goodfood, RABBITMQ_PASSWORD dans .env)');

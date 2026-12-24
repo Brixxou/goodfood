@@ -1,5 +1,5 @@
 # Routes publiques. Chaque service reçoit l'adresse sans /api, comme dans contrats/.
-# Ce qui n'est pas écrit ici, dont /health, n'est pas accessible de l'extérieur.
+# Le reste va au site. Les routes /health des services ne sont pas accessibles de l'extérieur.
 http:
   middlewares:
     sans-api:
@@ -14,6 +14,9 @@ http:
       rule: PathPrefix(`/api/catalog`)
       middlewares: [sans-api]
       service: catalog
+    web:
+      rule: PathPrefix(`/`) && !PathPrefix(`/api`)
+      service: web
   services:
     auth:
       loadBalancer:
@@ -23,3 +26,7 @@ http:
       loadBalancer:
         servers:
           - url: http://catalog:3000
+    web:
+      loadBalancer:
+        servers:
+          - url: http://web:3000

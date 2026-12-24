@@ -1,9 +1,9 @@
 ---
 titre: Application web client
-statut: a-faire
-branche: 
+statut: en-cours
+branche: SCRUM-7-restaurants
 jira: SCRUM-48
-pris_par: 
+pris_par: Brixxou
 resume: choisir un restaurant, composer un panier, commander, payer, suivre le statut
 maj: 2026-12-24
 ---
@@ -21,11 +21,14 @@ Un client passe une commande depuis le navigateur.
 
 ## Fait et vérifié
 
-Rien.
+- Base visuelle (SCRUM-85) : thème dans `apps/theme/theme.json`, mise en page, typographies et photos dans `apps/web`.
+- Accueil avec recherche par ville et pages, menu d'un restaurant (SCRUM-7), rendus par le serveur avec les données de `catalog`.
+- Regardé dans Chromium en 1440 et 390 px : restaurant fermé, plat épuisé, ville et restaurant inconnus, `catalog` arrêté puis relancé.
 
 ## Reste à faire
 
-Peut commencer sur les contrats OpenAPI, avant que le backend soit fini.
+- Connexion, panier, commande et suivi, avec un test de bout en bout du parcours. Aucun test automatique des écrans pour l'instant.
+- Écran cuisine.
 
 ## Pièges
 

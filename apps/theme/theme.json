@@ -1,0 +1,16 @@
+{
+  "couleurs": {
+    "vert": "#0a301f",
+    "vert-clair": "#1d593c",
+    "fond": "#f8f6f2",
+    "surface": "#f4f0ea",
+    "encart": "#f9efde",
+    "trait": "#e2dbcf",
+    "blanc": "#ffffff",
+    "texte": "#1b1f1d",
+    "texte-doux": "#5c635f",
+    "erreur": "#b3261e"
+  },
+  "arrondis": { "bouton": 12, "carte": 20 },
+  "espaces": { "1": 4, "2": 8, "3": 12, "4": 16, "5": 24, "6": 32, "7": 48, "8": 72 }
+}

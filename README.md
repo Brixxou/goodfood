@@ -22,7 +22,7 @@ Il faut Docker Desktop (ou Docker et Compose) et Node 20 ou plus.
 node infra/local.mjs
 ```
 
-La commande crée les mots de passe dans `.env`, construit les services et attend qu'ils soient prêts. L'API répond ensuite sur http://localhost:8080/api/catalog/restaurants. Les comptes `client@`, `cuisine@`, `livreur@` et `admin@goodfood.demo` partagent le mot de passe `DEMO_PASSWORD` de `.env`. Pour repartir de données neuves, ajoute `--vider`.
+La commande crée les mots de passe dans `.env`, construit le site et les services, puis attend qu'ils soient prêts. Le site est ensuite sur http://localhost:8080 et l'API sur http://localhost:8080/api. Les comptes `client@`, `cuisine@`, `livreur@` et `admin@goodfood.demo` partagent le mot de passe `DEMO_PASSWORD` de `.env`. Pour repartir de données neuves, ajoute `--vider`.
 
 ## Travailler à plusieurs comptes
 
