@@ -1,17 +1,20 @@
-// Lance les tests d'un service NestJS dans une base et un espace RabbitMQ à part,
+// Lance les tests de order ou delivery dans une base et un espace RabbitMQ à part,
 // pour ne pas toucher aux données de l'environnement local : node infra/tests.mjs order
 // Environnement démarré requis (node infra/local.mjs).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const SCHEMAS = { order: 'orders' };
+const SERVICES = {
+  order: { schema: 'orders', commande: 'npm test' },
+  delivery: { schema: 'delivery', commande: 'uv run pytest' },
+};
 const service = process.argv[2];
-const schema = SCHEMAS[service];
-if (!schema) {
-  console.error(`Services possibles : ${Object.keys(SCHEMAS).join(', ')}`);
+if (!Object.hasOwn(SERVICES, service ?? '')) {
+  console.error(`Services possibles : ${Object.keys(SERVICES).join(', ')}`);
   process.exit(1);
 }
+const { schema, commande } = SERVICES[service];
 
 const racine = fileURLToPath(new URL('..', import.meta.url));
 const env = readFileSync(`${racine}/.env`, 'utf8');
@@ -27,7 +30,7 @@ sql(espace, `CREATE SCHEMA ${schema}`);
 dans('rabbitmq', 'rabbitmqctl', '-q', 'add_vhost', espace);
 dans('rabbitmq', 'rabbitmqctl', '-q', 'set_permissions', '-p', espace, 'goodfood', '.*', '.*', '.*');
 
-const { status } = spawnSync('npm test', {
+const { status } = spawnSync(commande, {
   cwd: `${racine}/services/${service}`,
   shell: true,
   stdio: 'inherit',
