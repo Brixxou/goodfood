@@ -29,6 +29,10 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Session' } } }
         '400': { $ref: 'commun.yaml#/components/responses/Invalide' }
         '409': { $ref: 'commun.yaml#/components/responses/Conflit' }
+        '429':
+          description: Trop d'essais
+          content: { application/json: { schema: { $ref: 'commun.yaml#/components/schemas/Erreur' } } }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /auth/login:
     post:
       operationId: connecter
@@ -55,6 +59,7 @@ paths:
         '429':
           description: Trop d'essais
           content: { application/json: { schema: { $ref: 'commun.yaml#/components/schemas/Erreur' } } }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /auth/me:
     get:
       operationId: lireMonCompte
@@ -65,6 +70,7 @@ paths:
           description: Compte connecté
           content: { application/json: { schema: { $ref: '#/components/schemas/Utilisateur' } } }
         '401': { $ref: 'commun.yaml#/components/responses/NonConnecte' }
+        '503': { $ref: 'commun.yaml#/components/responses/Indisponible' }
   /auth/.well-known/jwks.json:
     get:
       operationId: lireClesPubliques
@@ -104,6 +110,6 @@ components:
       properties:
         accessToken:
           type: string
-          description: JWT ES256 valable 2 heures. Contenu - `sub`, `role`, `name`, `restaurantId` (rôle restaurant), `iss`, `aud`, `exp`.
+          description: JWT ES256 valable 2 heures. Contenu - `sub`, `role`, `name`, `restaurantId` (rôle restaurant), `iss` (`goodfood-auth`), `aud` (`goodfood`), `exp`.
         expiresAt: { type: string, format: date-time }
         user: { $ref: '#/components/schemas/Utilisateur' }

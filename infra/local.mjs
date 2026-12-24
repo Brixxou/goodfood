@@ -1,7 +1,7 @@
 // Démarre tout le backend en local : node infra/local.mjs
 // Repartir de zéro, données comprises : node infra/local.mjs --vider
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +14,12 @@ function docker(...args) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
+function secret(nom) {
+  if (nom !== 'AUTH_PRIVATE_KEY') return randomBytes(18).toString('hex');
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  return privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64');
+}
+
 // Complète .env sans toucher aux valeurs déjà présentes.
 const actuel = existsSync(env) ? readFileSync(env, 'utf8') : '';
 const manquants = readFileSync(`${racine}/.env.example`, 'utf8')
@@ -22,7 +28,7 @@ const manquants = readFileSync(`${racine}/.env.example`, 'utf8')
   .map((l) => l.split('=')[0])
   .filter((nom) => !new RegExp(`^${nom}=.`, 'm').test(actuel));
 if (manquants.length) {
-  const lignes = manquants.map((nom) => `${nom}=${randomBytes(18).toString('hex')}`);
+  const lignes = manquants.map((nom) => `${nom}=${secret(nom)}`);
   const garde = actuel.split(/\r?\n/).filter((l) => l && !manquants.some((nom) => l.startsWith(`${nom}=`)));
   writeFileSync(env, [...garde, ...lignes, ''].join('\n'), { mode: 0o600 });
 }
@@ -30,4 +36,5 @@ if (manquants.length) {
 if (process.argv.includes('--vider')) docker('down', '--volumes');
 docker('up', '--build', '--detach', '--wait');
 console.log('\nPrêt : http://localhost:8080/api/catalog/restaurants');
-console.log('RabbitMQ : http://localhost:15672 (utilisateur goodfood, mot de passe dans .env)');
+console.log('Comptes : client@, cuisine@, livreur@ et admin@goodfood.demo (DEMO_PASSWORD dans .env)');
+console.log('RabbitMQ : http://localhost:15672 (utilisateur goodfood, RABBITMQ_PASSWORD dans .env)');

@@ -26,6 +26,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 - Contrats entre services : `npm ci && npm test` dans `contrats/`
 - Environnement local : `node infra/local.mjs`, puis `npm run test:local` dans `contrats/`, qui compare les vraies réponses aux contrats
 - `services/catalog` : `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` avec `DATABASE_URL` (rôle `catalog`, mot de passe dans `.env`)
+- `services/auth` : `npm ci`, `npm run lint`, `npm test` avec `DATABASE_URL` (rôle `auth`)
 - Services et applications : ajoute ici la commande de test et de lint de chacun quand il est créé.
 
 Annonce comme fait ce que tu as exécuté, avec la commande et son résultat. Ce qui n'a pas pu être testé se dit aussi.
