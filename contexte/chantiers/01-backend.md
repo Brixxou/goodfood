@@ -31,11 +31,10 @@ Le parcours complet fonctionne en local avec Docker Compose, avant toute interfa
 - `delivery` : course créée par événement, proposée quand la commande est prête, un seul livreur par course, itinéraire de l'IGN avec réponse de secours. 8 tests (`node infra/tests.mjs delivery`), dont doublons, désordre et contrôle des rôles.
 - Parcours complet à travers la passerelle, du panier à « livrée » : `npm run test:local` et le test de `apps/web`.
 - `delivery` arrêté : la commande est payée et préparée, la course apparaît 1,3 seconde après son redémarrage. PostgreSQL coupé : 503, puis reprise sans redémarrage.
-- Vrai service de l'IGN interrogé avec le code de `delivery` : trajets corrects à Paris et à Marseille, adresses inventées refusées.
+- Vrai service de l'IGN interrogé avec le code de `delivery` : trajets corrects à Paris et à Marseille, adresses inventées refusées. L'image Docker reçoit aussi un vrai trajet.
 
 ## Reste à faire
 
-- Interroger l'IGN depuis le conteneur `delivery` : l'environnement de développement utilisé ne le permettait pas. Avec Internet, ouvrir l'itinéraire d'une course et vérifier que `source` vaut `fournisseur`.
 - `order` accepte une adresse à l'autre bout de la France (Paris vers Marseille : 776 km). Fixer une distance maximale si le jury risque d'y penser.
 
 ## Pièges
