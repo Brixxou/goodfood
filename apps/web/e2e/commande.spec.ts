@@ -16,7 +16,7 @@ async function seConnecter(page: Page, compte: string) {
 
 const etape = (page: Page) => page.locator('[aria-current=step] strong');
 
-test('du choix du restaurant à la commande prête', async ({ page, browser, context }) => {
+test('du choix du restaurant à la livraison', async ({ page, browser, context, request }) => {
   await page.goto('/');
   await page.getByLabel('Votre ville').fill('Paris');
   await page.keyboard.press('Enter');
@@ -70,6 +70,24 @@ test('du choix du restaurant à la commande prête', async ({ page, browser, con
   await expect(cuisine.getByRole('region', { name: 'Prêtes' }).getByText(`N° ${numero}`)).toBeVisible();
   await context.setOffline(false);
   await expect(etape(page)).toHaveText('Prête', { timeout: 15_000 });
+
+  // Le livreur a son application : ici, ses appels à l'API suffisent.
+  const connexion = await request.post('/api/auth/login', {
+    data: { email: 'livreur@goodfood.demo', password: motDePasse },
+  });
+  const headers = { authorization: `Bearer ${(await connexion.json()).accessToken}` };
+  let course: { id: string; orderId: string } | undefined;
+  await expect(async () => {
+    const courses = await (await request.get('/api/deliveries/available', { headers })).json();
+    course = courses.find((c: { orderId: string }) => page.url().endsWith(c.orderId));
+    expect(course).toBeDefined();
+  }).toPass();
+  const agir = (action: string) => request.post(`/api/deliveries/${course?.id}/${action}`, { headers });
+  await agir('accept');
+  await agir('pickup');
+  await expect(etape(page)).toHaveText('En route');
+  await agir('complete');
+  await expect(etape(page)).toHaveText('Livrée');
 });
 
 test('un panier ne mélange pas deux restaurants', async ({ page }) => {

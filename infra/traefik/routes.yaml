@@ -18,6 +18,10 @@ http:
       rule: PathPrefix(`/api/orders`)
       middlewares: [sans-api]
       service: order
+    delivery:
+      rule: PathPrefix(`/api/deliveries`)
+      middlewares: [sans-api]
+      service: delivery
     web:
       rule: PathPrefix(`/`) && !PathPrefix(`/api`)
       service: web
@@ -34,6 +38,10 @@ http:
       loadBalancer:
         servers:
           - url: http://order:3000
+    delivery:
+      loadBalancer:
+        servers:
+          - url: http://delivery:3000
     web:
       loadBalancer:
         servers:

@@ -4,7 +4,7 @@ statut: en-cours
 branche: SCRUM-13-parcours
 jira: SCRUM-48
 pris_par: Brixxou
-resume: parcours complet du restaurant au suivi, et écran cuisine ; reste le statut livrée, avec delivery
+resume: parcours complet du restaurant à la livraison, et écran cuisine
 maj: 2026-12-24
 ---
 
@@ -25,12 +25,12 @@ Un client passe une commande depuis le navigateur.
 - Accueil avec recherche par ville et pages, menu d'un restaurant (SCRUM-7), rendus par le serveur avec les données de `catalog`.
 - Regardé dans Chromium en 1440 et 390 px : restaurant fermé, plat épuisé, ville et restaurant inconnus, `catalog` arrêté puis relancé.
 - Connexion et inscription, panier d'un seul restaurant gardé au rechargement, adresse, paiement simulé avec refus et réessai, suivi en direct, historique, écran cuisine.
-- 4 tests dans un vrai navigateur (`npm run test:e2e`), lancés par la CI : parcours complet avec la cuisine, coupure réseau pendant le suivi, mélange de restaurants, débordement à 360 px, accès par rôle.
+- 4 tests dans un vrai navigateur (`npm run test:e2e`), lancés par la CI : parcours complet avec la cuisine et la livraison, coupure réseau pendant le suivi, mélange de restaurants, débordement à 360 px, accès par rôle.
 - `order` arrêté pendant un suivi : la page l'annonce et reprend seule à son retour.
 
 ## Reste à faire
 
-- Voir une vraie commande aller jusqu'à « livrée », quand `delivery` et l'application mobile existeront.
+- Refaire le parcours avec la vraie application mobile : le test appelle directement l'API du livreur.
 
 ## Pièges
 

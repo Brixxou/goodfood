@@ -87,6 +87,32 @@ jobs:
       - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA orders'
       - run: npm test
 
+  delivery:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/delivery
+    services:
+      postgres:
+        image: postgres:17.12-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 3s --health-retries 20
+      rabbitmq:
+        image: rabbitmq:4.4.2-alpine
+        ports: ['5672:5672']
+        options: --health-cmd "rabbitmq-diagnostics -q check_port_connectivity" --health-interval 10s --health-timeout 10s --health-retries 12
+    env:
+      DATABASE_URL: postgres://postgres:test@127.0.0.1:5432/postgres?options=-csearch_path%3Ddelivery
+      RABBITMQ_URL: amqp://guest:guest@127.0.0.1:5672
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv==0.11.32 && uv sync --frozen
+      - run: uv run ruff format --check . && uv run ruff check . && uv run mypy .
+      - run: psql postgres://postgres:test@127.0.0.1:5432/postgres -c 'CREATE SCHEMA delivery'
+      - run: uv run pytest
+
   web:
     runs-on: ubuntu-latest
     defaults:

@@ -22,6 +22,9 @@ apps/web/AGENTS.md
 .expo/
 target/
 __pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 .venv/
 coverage/
 .DS_Store
