@@ -2,6 +2,7 @@
 titre: Soutenance et démo
 statut: a-faire
 branche: 
+jira: SCRUM-51
 pris_par: 
 resume: slides, script de démo chronométré, axes d'amélioration
 maj: 2026-12-24
@@ -23,7 +24,7 @@ Rien.
 
 ## Reste à faire
 
-Récupérer l'architecture cible du bloc 1 pour présenter les écarts.
+Présenter brièvement l'architecture cible du bloc 1 et les écarts : la démo reste le cœur de la soutenance.
 
 ## Pièges
 

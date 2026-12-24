@@ -88,6 +88,13 @@ test('pousser du code exige un chantier à jour', () => {
   assert.equal(gardeGit(compteA, 'git add -A && git commit -m "maj" && git push').status, 0, 'commit et push enchaînés');
 });
 
+test('modifier le système lui-même ne demande pas de chantier', () => {
+  git(compteA, 'switch', '-qc', 'maj');
+  ecrire(compteA, '.claude/rules/essai.md', '---\npaths:\n  - "x"\n---\n'); ecrire(compteA, 'CLAUDE.md', 'x');
+  git(compteA, 'add', '-A'); git(compteA, 'commit', '-qm', 'maj');
+  assert.equal(gardeGit(compteA, 'git push -u origin maj').status, 0);
+});
+
 test('un secret bloque le commit, sans que sa valeur soit affichée', () => {
   ecrire(compteA, 'config.ts', `const t = "${FAUX_JETON}";\n`);
   const refus = gardeGit(compteA, 'git add . && git commit -m x');

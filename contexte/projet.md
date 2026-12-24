@@ -46,6 +46,19 @@ Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js
 - Cycle d'une commande : `PENDING_PAYMENT` → `PAID` → `PREPARING` → `READY` → `DELIVERING` → `DELIVERED`, avec `PAYMENT_FAILED` et `CANCELLED`.
 - La livraison naît seulement de l'événement `payment.succeeded`.
 
+## Suivi agile
+
+Le projet est suivi dans Jira, que le jury regardera : https://goodfoodgroupe3.atlassian.net, projet `SCRUM`. Les besoins hors première version sont dans l'epic SCRUM-52, sans sprint : ils servent d'axes d'amélioration.
+
+| Sprint | Dates | But |
+|---|---|---|
+| 0 | 24/12/2026 au 03/01/2027 | architecture, dépôt, backlog, contrats entre services |
+| 1 | 04/01 au 15/01/2027 | socle, catalogue, comptes, commande, CI et SonarQube |
+| 2 | 18/01 au 29/01/2027 | paiement, livraison, Kubernetes, commande sur le web |
+| 3 | 01/02 au 12/02/2027 | mobile livreur, suivi en direct, montée en charge |
+| 4 | 15/02 au 19/02/2027 | politiques, corrections, première répétition |
+| 5 | 22/02 au 26/02/2027 | soutenance |
+
 ## Démo
 
 - Nominal : commander sur le web, suivre le statut en direct, livrer depuis le mobile avec l'itinéraire.
@@ -56,4 +69,4 @@ Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js
 ## À confirmer par l'équipe
 
 - Gel du code le 19/02/2027 et soutenance la semaine du 22/02/2027 : dates reprises de l'ancien dépôt.
-- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Elle est nécessaire pour expliquer les écarts.
+- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Une présentation courte des écarts suffit.

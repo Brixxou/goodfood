@@ -2,6 +2,7 @@
 titre: Backend de bout en bout
 statut: a-faire
 branche: 
+jira: SCRUM-46
 pris_par: 
 resume: commande, paiement simulé puis livraison à travers les 4 services, avec les tests
 maj: 2026-12-24
@@ -25,9 +26,8 @@ Rien.
 
 ## Reste à faire
 
-1. Faire confirmer par l'équipe `contexte/decisions/2026-12-24-quatre-services.md`.
-2. Écrire les contrats (OpenAPI et événements) avant le code, pour que deux comptes puissent avancer en parallèle.
-3. Créer les services, en commençant par `catalog` et `order`.
+1. Écrire les contrats (OpenAPI et événements) avant le code, pour que deux comptes puissent avancer en parallèle.
+2. Créer les services, en commençant par `catalog` et `order`.
 
 ## Pièges
 

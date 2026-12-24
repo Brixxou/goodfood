@@ -2,6 +2,7 @@
 titre: Kubernetes et test de charge
 statut: a-faire
 branche: 
+jira: SCRUM-47
 pris_par: 
 resume: déploiement sur Minikube, autoscaling de catalog et test de charge en une commande
 maj: 2026-12-24
