@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: order
+  labels: { type: application, base: postgres }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: order } }
+  template:
+    metadata: { labels: { app: order } }
+    spec:
+      containers:
+        - name: app
+          image: goodfood-order
+          securityContext: { runAsUser: 1000 }
+          env:
+            - { name: DB_PASSWORD, valueFrom: { secretKeyRef: { name: secrets, key: ORDER_DB_PASSWORD } } }
+            - { name: DATABASE_URL, value: 'postgres://orders:$(DB_PASSWORD)@postgres:5432/goodfood' }
+            - { name: RABBITMQ_PASSWORD, valueFrom: { secretKeyRef: { name: secrets, key: RABBITMQ_PASSWORD } } }
+            - { name: RABBITMQ_URL, value: 'amqp://goodfood:$(RABBITMQ_PASSWORD)@rabbitmq:5672' }
+            - { name: CATALOG_URL, value: 'http://catalog:3000' }
+            - { name: AUTH_JWKS_URL, value: 'http://auth:3000/auth/.well-known/jwks.json' }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: order
+spec:
+  selector: { app: order }
+  ports: [{ port: 3000, targetPort: http }]

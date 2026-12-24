@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: toutes
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: attendre-postgres
+          image: postgres:17.12-alpine
+          command: [sh, -c, 'until pg_isready -q -h postgres; do sleep 1; done']
+          securityContext:
+            runAsUser: 70
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }

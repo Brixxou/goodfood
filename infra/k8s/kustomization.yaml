@@ -1,0 +1,27 @@
+# Déployé par : node infra/k8s.mjs
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: goodfood
+resources:
+  - espace.yaml
+  - postgres.yaml
+  - rabbitmq.yaml
+  - passerelle.yaml
+  - auth.yaml
+  - catalog.yaml
+  - order.yaml
+  - delivery.yaml
+  - web.yaml
+patches:
+  # Sécurité et contrôles de santé, identiques pour les 4 services et le site.
+  - path: commun/applications.yaml
+    target: { kind: Deployment, labelSelector: type=application }
+  # Les services attendent PostgreSQL au lieu de redémarrer en boucle.
+  - path: commun/attendre-postgres.yaml
+    target: { kind: Deployment, labelSelector: base=postgres }
+  # Le site n'a pas de route /health : son icône suffit à savoir s'il répond.
+  - target: { kind: Deployment, name: web }
+    patch: |
+      - { op: replace, path: /spec/template/spec/containers/0/startupProbe/httpGet/path, value: /icon.svg }
+      - { op: replace, path: /spec/template/spec/containers/0/livenessProbe/httpGet/path, value: /icon.svg }
+      - { op: replace, path: /spec/template/spec/containers/0/readinessProbe/httpGet/path, value: /icon.svg }

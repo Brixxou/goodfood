@@ -1,0 +1,121 @@
+# Routes publiques. Traefik suit les pods en direct : un pod ajouté à catalog reçoit aussitôt des requêtes.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: api
+  annotations:
+    # Chaque service reçoit l'adresse sans /api, comme dans contrats/.
+    traefik.ingress.kubernetes.io/router.middlewares: sans-api@file
+spec:
+  rules:
+    - http:
+        paths:
+          - { path: /api/auth, pathType: Prefix, backend: { service: { name: auth, port: { number: 3000 } } } }
+          - { path: /api/catalog, pathType: Prefix, backend: { service: { name: catalog, port: { number: 3000 } } } }
+          - { path: /api/orders, pathType: Prefix, backend: { service: { name: order, port: { number: 3000 } } } }
+          - { path: /api/deliveries, pathType: Prefix, backend: { service: { name: delivery, port: { number: 3000 } } } }
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: site
+spec:
+  rules:
+    - http:
+        paths:
+          - { path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 3000 } } } }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: passerelle
+data:
+  routes.yaml: |
+    http:
+      middlewares:
+        sans-api:
+          stripPrefix:
+            prefixes: [/api]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: passerelle
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: passerelle } }
+  template:
+    metadata: { labels: { app: passerelle } }
+    spec:
+      serviceAccountName: passerelle
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: traefik
+          image: traefik:v3.8.3
+          args:
+            - --entrypoints.web.address=:8080
+            - --entrypoints.traefik.address=:8081
+            - --providers.kubernetesingress.namespaces=goodfood
+            # Traefik ne lit que ce qui est dans l'espace goodfood, pas le reste du cluster.
+            - --providers.kubernetesingress.disableclusterscoperesources=true
+            # Service sans aucun pod : répond 503 au lieu d'envoyer la requête au site.
+            - --providers.kubernetesingress.allowemptyservices=true
+            - --providers.file.filename=/etc/traefik/routes.yaml
+            - --ping=true
+            - --global.checknewversion=false
+            - --global.sendanonymoususage=false
+          ports: [{ name: web, containerPort: 8080 }, { name: controle, containerPort: 8081 }]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          readinessProbe:
+            httpGet: { path: /ping, port: controle }
+            periodSeconds: 3
+          resources:
+            requests: { cpu: 200m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          volumeMounts: [{ name: routes, mountPath: /etc/traefik }]
+      volumes:
+        - name: routes
+          configMap: { name: passerelle }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: passerelle
+spec:
+  # Minikube relie ce port à http://localhost:8080.
+  type: NodePort
+  selector: { app: passerelle }
+  ports: [{ port: 8080, targetPort: web, nodePort: 30080 }]
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: passerelle
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: passerelle
+rules:
+  - apiGroups: ['']
+    resources: [services, secrets]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: passerelle
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: passerelle }
+subjects: [{ kind: ServiceAccount, name: passerelle }]
