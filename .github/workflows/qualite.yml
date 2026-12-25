@@ -1,0 +1,43 @@
+name: Qualité et sécurité
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Chaque lundi : une faille peut être découverte sans que le code change.
+  schedule:
+    - cron: '17 5 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  # Même commande que sur un poste : tests, couverture, analyse des 3 langages. Échoue si la quality gate échoue.
+  sonarqube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pipx install uv==0.11.32
+      - run: rustup toolchain install 1.100.1 --profile minimal --component clippy,llvm-tools && rustup default 1.100.1
+      - run: cargo install cargo-llvm-cov --version 0.9.4 --locked
+      - run: node infra/qualite.mjs
+      - if: failure()
+        run: docker compose -f infra/qualite/compose.yaml logs --tail 100
+
+  # Secrets dans tout l'historique, dépendances, Dockerfiles, manifestes et images.
+  securite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node infra/local.mjs
+      - run: node infra/securite.mjs --images

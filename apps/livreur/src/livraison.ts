@@ -73,7 +73,7 @@ export function useLivraison(jeton: string, sessionExpiree: () => void) {
 
   useEffect(() => {
     if (!pret) return;
-    actualiser();
+    void actualiser();
     const minuterie = setInterval(() => AppState.currentState === 'active' && actualiser(), PERIODE);
     const retour = AppState.addEventListener('change', (etat) => etat === 'active' && actualiser());
     return () => {
@@ -109,7 +109,7 @@ export function useLivraison(jeton: string, sessionExpiree: () => void) {
         return garder ? avant : { ...avant, trajet: recu };
       });
     };
-    demander();
+    void demander();
     const minuterie = setInterval(demander, PERIODE);
     return () => clearInterval(minuterie);
   }, [id, definitif, serveur]);

@@ -14,4 +14,6 @@ paths:
 - Une nouvelle route publique s'ajoute dans `infra/traefik/routes.yaml` et dans `infra/k8s/passerelle.yaml`. Un nouveau service s'ajoute dans `compose.yaml`, dans les dépendances de `passerelle`, dans `infra/k8s/` et dans `SERVICES` de `infra/k8s.mjs`.
 - Dans le cluster, les conteneurs ne peuvent écrire que dans un volume. Un service qui a besoin d'un dossier temporaire le déclare dans son manifeste.
 - `infra/postgres/` n'est joué qu'à la création du volume : après un changement, ou si `.env` a été supprimé, relancer avec `--vider` (`infra/local.mjs` ou `infra/k8s.mjs`).
+- Une alerte de SonarQube ou de Trivy se corrige. L'écarter demande une raison écrite, dans `sonar-project.properties` ou `.trivyignore.yaml`.
+- Un nouveau service s'ajoute aussi dans `SERVICES` de `infra/tests.mjs`, dans la boucle de `infra/qualite.mjs`, dans `IMAGES` de `infra/securite.mjs` et dans `sonar-project.properties`.
 - Les secrets viennent de Secret Kubernetes ou de `.env` ignoré par git. Le dépôt contient seulement `.env.example`.

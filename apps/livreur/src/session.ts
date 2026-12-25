@@ -23,7 +23,8 @@ export function useSession() {
   }, []);
 
   const fermer = useCallback(async (raison = '') => {
-    await coffre.vider();
+    // Coffre du téléphone en panne : on sort quand même, le jeton expire de lui-même.
+    await coffre.vider().catch(() => undefined);
     setAvis(raison);
     setSession(null);
   }, []);

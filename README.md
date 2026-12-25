@@ -42,6 +42,20 @@ node infra/charge.mjs
 
 Pendant ou après, `node infra/charge.mjs --resultat` montre les pods ajoutés et les temps de réponse.
 
+## Mesurer la qualité et la sécurité
+
+```bash
+node infra/qualite.mjs
+```
+
+lance les tests des 4 services puis SonarQube, et affiche le score. Il faut en plus [uv](https://docs.astral.sh/uv/), Rust et `cargo-llvm-cov` (`cargo install cargo-llvm-cov` et `rustup component add llvm-tools`).
+
+```bash
+node infra/securite.mjs
+```
+
+cherche les secrets oubliés et les failles connues. Les règles et les résultats sont dans [la politique de sécurité](docs/politique-securite.md), [la politique de qualité](docs/politique-qualite.md) et [la politique de tests](docs/politique-tests.md).
+
 ## Lancer l'application du livreur
 
 Le backend doit tourner. Installe Expo Go sur ton téléphone, mets-le sur le même Wi-Fi que l'ordinateur, puis :
@@ -97,6 +111,7 @@ Pour travailler en même temps, il faut aussi un dossier par session : `claude -
 | Chemin | Rôle |
 |---|---|
 | `CLAUDE.md` | ce que chaque session doit savoir |
+| `docs/` | politiques de sécurité, de qualité et de tests |
 | `contexte/projet.md` | exigences, architecture, soutenance |
 | `contexte/chantiers/` | un fichier par chantier : fait, reste à faire, pièges |
 | `contexte/decisions/` | une décision par fichier, avec sa raison |

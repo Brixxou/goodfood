@@ -6,6 +6,8 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 FROM python:3.13.18-alpine
+# Correctifs de sécurité d'Alpine, et retrait de pip : l'application n'en a pas besoin.
+RUN apk upgrade --no-cache && pip uninstall --yes --root-user-action=ignore pip
 WORKDIR /app
 ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 COPY --from=construction /app/.venv ./.venv

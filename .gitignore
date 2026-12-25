@@ -27,6 +27,7 @@ __pycache__/
 .ruff_cache/
 .venv/
 coverage/
+.coverage
 .DS_Store
 
 # Tests à l'écran

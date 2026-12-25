@@ -8,7 +8,8 @@ COPY src ./src
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 FROM alpine:3.25.1
-RUN adduser -D -H -u 10001 catalog
+# Correctifs de sécurité parus depuis cette version d'Alpine.
+RUN apk upgrade --no-cache && adduser -D -H -u 10001 catalog
 COPY --from=construction /app/target/release/catalog /usr/local/bin/catalog
 USER 10001
 EXPOSE 3000

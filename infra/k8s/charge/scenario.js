@@ -37,7 +37,13 @@ export default function () {
 
 /** Le résumé que montre « node infra/charge.mjs --resultat ». */
 export function handleSummary({ metrics }) {
-  const nombre = (valeur) => Math.round(valeur).toString().replace(/\B(?=(\d{3})+$)/g, ' ');
+  // k6 ne sait pas écrire les nombres à la française.
+  const nombre = (valeur) => {
+    let reste = String(Math.round(valeur));
+    let groupes = '';
+    for (; reste.length > 3; reste = reste.slice(0, -3)) groupes = ` ${reste.slice(-3)}${groupes}`;
+    return reste + groupes;
+  };
   const temps = metrics.http_req_duration;
   const erreurs = metrics.http_req_failed;
   const verdict = ({ thresholds }) => (Object.values(thresholds).every(({ ok }) => ok) ? 'OK' : 'RATÉ');

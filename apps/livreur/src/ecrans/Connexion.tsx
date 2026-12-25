@@ -34,7 +34,7 @@ export function Connexion({ avis, ouvrir }: Props) {
           GoodFood Livreur
         </Text>
         <Text style={styles.sousTitre}>Connectez-vous pour voir les courses à prendre.</Text>
-        {(erreur || avis) && <Bandeau texte={erreur || avis} erreur={!!erreur} />}
+        {!!(erreur || avis) && <Bandeau texte={erreur || avis} erreur={!!erreur} />}
         <Text style={styles.libelle}>Adresse e-mail</Text>
         <TextInput
           accessibilityLabel="Adresse e-mail"

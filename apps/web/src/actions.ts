@@ -82,5 +82,5 @@ async function tenter(appel: Promise<{ data?: Commande; error?: { message?: stri
 
 /** Refuse les adresses d'autres sites, comme //exemple.com. */
 function pageDuSite(suite?: string): suite is string {
-  return !!suite && new URL(suite, 'http://site').origin === 'http://site' && suite.startsWith('/');
+  return !!suite && new URL(suite, 'https://site').origin === 'https://site' && suite.startsWith('/');
 }

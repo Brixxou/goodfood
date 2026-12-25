@@ -1,0 +1,27 @@
+# SonarQube et ses outils. À lancer avec : node infra/qualite.mjs
+name: goodfood-qualite
+
+services:
+  sonarqube:
+    build: .
+    ports: ['127.0.0.1:9000:9000']
+    environment:
+      # Évite de changer un réglage du noyau de l'ordinateur (vm.max_map_count).
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+      SONAR_TELEMETRY_ENABLE: 'false'
+    volumes: ['donnees:/opt/sonarqube/data']
+    healthcheck:
+      test: [CMD-SHELL, 'curl -fs http://127.0.0.1:9000/api/system/status | grep -q ''"status":"UP"''']
+      interval: 5s
+      retries: 60
+
+  scanner:
+    image: sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
+    profiles: [analyse]
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN:
+    volumes: ['../..:/usr/src:ro']
+
+volumes:
+  donnees:

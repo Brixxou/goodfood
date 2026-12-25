@@ -26,17 +26,21 @@ def creer_application(configuration: Configuration | None = None) -> FastAPI:
         logging.getLogger("httpx").setLevel(logging.WARNING)
         base = Base(config.database_url)
         await base.ouvrir()
-        async with httpx.AsyncClient() as http:
-            courses = Courses(base, Itineraires(config.cartes_url, http))
-            app.state.base = base
-            app.state.courses = courses
-            app.state.jetons = Jetons(config.cles_url, http)
-            boucle = asyncio.create_task(Evenements(config.rabbitmq_url, base, courses).tourner())
-            yield
-            boucle.cancel()
-            with suppress(asyncio.CancelledError):
-                await boucle
-        await base.fermer()
+        try:
+            async with httpx.AsyncClient() as http:
+                courses = Courses(base, Itineraires(config.cartes_url, http))
+                app.state.base = base
+                app.state.courses = courses
+                app.state.jetons = Jetons(config.cles_url, http)
+                boucle = asyncio.create_task(Evenements(config.rabbitmq_url, base, courses).tourner())
+                try:
+                    yield
+                finally:
+                    boucle.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await boucle
+        finally:
+            await base.fermer()
 
     # La documentation de l'API est dans contrats/delivery.yaml.
     app = FastAPI(title="delivery", lifespan=vie, openapi_url=None)

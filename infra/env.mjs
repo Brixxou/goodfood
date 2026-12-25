@@ -7,6 +7,8 @@ export const racine = fileURLToPath(new URL('..', import.meta.url));
 const env = `${racine}/.env`;
 
 function secret(nom) {
+  // SonarQube exige aussi une majuscule et un signe.
+  if (nom === 'SONAR_PASSWORD') return `Gf-${randomBytes(18).toString('hex')}`;
   if (nom !== 'AUTH_PRIVATE_KEY') return randomBytes(18).toString('hex');
   const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
   return privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64');

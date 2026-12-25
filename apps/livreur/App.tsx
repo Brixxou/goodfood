@@ -44,7 +44,7 @@ export default function App() {
 /** Une course en cours prend tout l'écran. Sinon, la liste des courses à prendre. */
 function Tournee({ session, fermer }: { session: Session; fermer: (raison?: string) => Promise<void> }) {
   const expiree = useCallback(() => {
-    fermer('Votre session a expiré. Reconnectez-vous pour continuer.');
+    void fermer('Votre session a expiré. Reconnectez-vous pour continuer.');
   }, [fermer]);
   const { pret, disponibles, enCours, coupure, avis, occupe, accepter, recuperer, deposer } = useLivraison(
     session.accessToken,

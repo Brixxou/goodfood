@@ -9,6 +9,9 @@ COPY web ./
 RUN npm run build
 
 FROM node:24.24.0-alpine
+# Correctifs de sécurité d'Alpine, et retrait des outils d'installation : l'application n'en a pas besoin.
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /opt/yarn* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /apps
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=construction --chown=node /apps/web/.next/standalone ./
