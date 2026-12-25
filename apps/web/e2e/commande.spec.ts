@@ -133,3 +133,10 @@ test('chaque page est réservée au bon compte', async ({ page }) => {
   await page.goto('/commandes');
   await expect(page).toHaveURL(/\/connexion/);
 });
+
+test('un autre site ne peut pas afficher celui-ci', async ({ request }) => {
+  const entetes = (await request.get('/')).headers();
+  expect(entetes['x-frame-options']).toBe('DENY');
+  expect(entetes['x-content-type-options']).toBe('nosniff');
+  expect(entetes['x-powered-by']).toBeUndefined();
+});

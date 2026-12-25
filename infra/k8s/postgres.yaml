@@ -27,6 +27,7 @@ spec:
           envFrom: [{ secretRef: { name: secrets-postgres } }]
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: { drop: [ALL] }
           readinessProbe:
             exec: { command: [pg_isready, -q, -h, 127.0.0.1, -U, goodfood] }
@@ -38,9 +39,12 @@ spec:
           volumeMounts:
             - { name: donnees, mountPath: /var/lib/postgresql/data }
             - { name: schemas, mountPath: /docker-entrypoint-initdb.d }
+            - { name: temporaire, mountPath: /tmp }
+            - { name: temporaire, mountPath: /var/run/postgresql }
       volumes:
         - name: schemas
           configMap: { name: postgres-schemas }
+        - { name: temporaire, emptyDir: {} }
   volumeClaimTemplates:
     - metadata: { name: donnees }
       spec:
