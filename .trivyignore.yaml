@@ -1,0 +1,5 @@
+# Failles acceptées par l'équipe. Chaque entrée dit pourquoi, et expire pour être revue.
+# - id: CVE-2026-00000
+#   statement: pourquoi elle ne nous touche pas
+#   expired_at: 2027-01-31
+vulnerabilities: []
