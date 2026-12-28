@@ -2,6 +2,7 @@
 // Repartir d'un cluster vide, données comprises : node infra/k8s.mjs --vider
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { accelererMesures } from './cluster.mjs';
 import { preparerEnv, racine } from './env.mjs';
 
 const CLUSTER = 'goodfood';
@@ -50,14 +51,7 @@ if (process.argv.includes('--vider')) minikube(['delete']);
 // La passerelle (port 30080 du cluster) répond sur le port 8080 du poste, y compris au téléphone du livreur.
 minikube(['start', '--driver=docker', '--cpus=no-limit', '--memory=4g', '--ports=8080:30080']);
 minikube(['addons', 'enable', 'metrics-server']);
-// Minikube mesure le processeur toutes les minutes : à 15 secondes, l'autoscaler réagit pendant la démo.
-const mesures = ['-n', 'kube-system', 'deployment/metrics-server'];
-const options = JSON.parse(
-  kubectl(['get', ...mesures, '-o', 'jsonpath={.spec.template.spec.containers[0].args}'], { lire: true }),
-);
-const args = options.map((option) => option.replace(/^(--metric-resolution)=.*/, '$1=15s'));
-const conteneur = { name: 'metrics-server', args };
-kubectl(['patch', ...mesures, '-p', JSON.stringify({ spec: { template: { spec: { containers: [conteneur] } } } })]);
+accelererMesures();
 
 etape('Copie des images dans le cluster');
 // Une version par contenu : seuls les services modifiés sont copiés et redémarrés.

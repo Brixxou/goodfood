@@ -42,6 +42,14 @@ node infra/charge.mjs
 
 Pendant ou après, `node infra/charge.mjs --resultat` montre les pods ajoutés et les temps de réponse.
 
+## Préparer la démo
+
+```bash
+node infra/demo.mjs
+```
+
+efface les commandes et les comptes des essais, remet le cluster dans son état de départ et vérifie que tout est prêt : site, comptes, itinéraire, pods. Le déroulé minuté est dans [docs/soutenance/demo.md](docs/soutenance/demo.md), les réponses aux questions probables dans [docs/soutenance/questions.md](docs/soutenance/questions.md).
+
 ## Mesurer la qualité et la sécurité
 
 ```bash
@@ -111,7 +119,7 @@ Pour travailler en même temps, il faut aussi un dossier par session : `claude -
 | Chemin | Rôle |
 |---|---|
 | `CLAUDE.md` | ce que chaque session doit savoir |
-| `docs/` | politiques de sécurité, de qualité et de tests |
+| `docs/` | politiques de sécurité, de qualité et de tests, préparation de la soutenance |
 | `contexte/projet.md` | exigences, architecture, soutenance |
 | `contexte/chantiers/` | un fichier par chantier : fait, reste à faire, pièges |
 | `contexte/decisions/` | une décision par fichier, avec sa raison |
