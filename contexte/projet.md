@@ -38,6 +38,8 @@ Source : consignes orales de l'enseignant et contexte GoodFood. Ce fichier chang
 
 Autour : Traefik en passerelle, PostgreSQL, RabbitMQ, Kubernetes, web en Next.js, mobile livreur en Expo (React Native). Le paiement simulé est un module isolé dans `order`. Les statuts de ces choix sont dans `contexte/decisions/`.
 
+L'architecture cible du bloc 1 est dans `docs/03-architecture/` de [l'ancien dépôt](https://github.com/Sounken/GoodFood-CESI).
+
 ## Règles métier
 
 - Un panier contient les plats d'un seul restaurant.
@@ -69,4 +71,4 @@ Le projet est suivi dans Jira, que le jury regardera : https://goodfoodgroupe3.a
 ## À confirmer par l'équipe
 
 - Gel du code le 19/02/2027 et soutenance la semaine du 22/02/2027 : dates reprises de l'ancien dépôt.
-- L'architecture cible du bloc 1 n'est pas dans ce dépôt. Une présentation courte des écarts suffit.
+- L'ancien dépôt cite le sujet écrit : « tous les micro services […] mais pas avec toutes les fonctionnalités ». Nous en livrons 4 sur 10 : l'écart se défend, voir `docs/soutenance/questions.md`.
