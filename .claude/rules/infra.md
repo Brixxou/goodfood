@@ -9,6 +9,7 @@ paths:
 
 - La cible est Minikube sur la machine de démo : tout doit partir d'un cluster vide avec une seule commande, sans dépendre d'un cloud.
 - `catalog` a des requests CPU et un HorizontalPodAutoscaler. Sans requests ni metrics-server, le test de charge ne montre aucun pod ajouté.
+- `minikube start` remet metrics-server à une mesure par minute : les pods s'ajoutent alors trop tard pour la démo. `accelererMesures()`, dans `infra/cluster.mjs`, le règle à 15 secondes à chaque `k8s.mjs` et `demo.mjs`.
 - Images multi-étapes, utilisateur non root, versions fixées.
 - Compose et Kubernetes décrivent le même système : un service, une variable ou une version changée d'un côté se change de l'autre.
 - Une nouvelle route publique s'ajoute dans `infra/traefik/routes.yaml` et dans `infra/k8s/passerelle.yaml`. Un nouveau service s'ajoute dans `compose.yaml`, dans les dépendances de `passerelle`, dans `infra/k8s/` et dans `SERVICES` de `infra/k8s.mjs`.

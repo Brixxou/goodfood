@@ -26,6 +26,7 @@ Une session ne voit ni les conversations ni la mémoire des autres comptes. Ce q
 - Contrats entre services : `npm ci && npm test` dans `contrats/`
 - Environnement local : `node infra/local.mjs`, puis `npm run test:local` dans `contrats/`, qui compare les vraies réponses aux contrats
 - Kubernetes : `node infra/k8s.mjs`, puis `npm run test:local` dans `contrats/`. Charge : `node infra/charge.mjs`, puis `node infra/charge.mjs --resultat`
+- Démo : `node infra/demo.mjs` la remet à zéro et vérifie que tout est prêt. Un écran, un texte ou une commande qui change se change aussi dans `docs/soutenance/`
 - Qualité : `node infra/qualite.mjs` (tests et couverture des 4 services, puis SonarQube ; `--sans-tests` garde la dernière couverture). Il faut `cargo-llvm-cov`
 - Sécurité : `node infra/securite.mjs`, et `--images` après `node infra/local.mjs`
 - `services/catalog` : `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test` avec `DATABASE_URL` (rôle `catalog`, mot de passe dans `.env`)
